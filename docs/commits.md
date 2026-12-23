@@ -1,6 +1,6 @@
 # Коммиты
 
-Ветка `arena/df1871f3-dark-deckbuilder`, начата от `abd5246` в `master`. Время по UTC. Сверху старые, снизу новые.
+Ветка `arena/df1871f3-dark-deckbuilder`, начата от `abd5246` в `master`. В ветку `new_concept` её переносит [pull request №2](https://github.com/JohnnyMarlison/dark_deckbuilder/pull/2). Время по UTC. Сверху старые, снизу новые.
 
 | Коммит | Когда | Что внутри | Отчёт |
 |---|---|---|---|
@@ -16,6 +16,8 @@
 | [`ad7ed70`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/ad7ed70) | 23.12.2026 18:33 | Архив 0.1.0, собран автоматически | [03](reports/03-v0.1.0-boj-i-lokacii.md) |
 | [`b09e69b`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/b09e69b) | 23.12.2026 18:46 | Бонус Разрушенного двора замка, проверка бонусов, решения автора в концепте | [04](reports/04-v0.1.1-bonusy-lokacij.md) |
 | [`1c0efaf`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/1c0efaf) | 23.12.2026 18:48 | Архив 0.1.1, собран автоматически | [04](reports/04-v0.1.1-bonusy-lokacij.md) |
+| [`4fc6c29`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/4fc6c29) | 23.12.2026 18:56 | Правила Пыла, Оплота и Глубокой раны | [05](reports/05-v0.1.2-statusy-voina.md) |
+| [`0224b06`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/0224b06) | 23.12.2026 18:59 | Архив 0.1.2, собран автоматически | [05](reports/05-v0.1.2-statusy-voina.md) |
 
 Коммиты, которые обновляют только сам журнал, сюда не вносятся. Полный список с изменёнными файлами:
 
