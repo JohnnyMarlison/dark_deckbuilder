@@ -1,4 +1,9 @@
 {
   "id": "crystal_dragon",
-  "name": "Кристальный дракон"
+  "name": "Кристальный дракон",
+  "tags": [
+    "dragon"
+  ],
+  "max_hp": 185,
+  "stamina": 3
 }

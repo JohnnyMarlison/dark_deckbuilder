@@ -1,7 +1,7 @@
 """Словарь языка эффектов: какие бывают триггеры, цели, условия и действия.
 
 Повторяет раздел «Формальный язык эффектов» из tasks/new_concept.md. По нему
-работают и проверка карт, и редактор: новое действие достаточно описать здесь.
+работают бой, проверка данных и редактор карт: новое действие достаточно описать здесь.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ TRIGGERS: Options = (
     ("on_combat_start", "Начало боя"),
     ("on_combat_end", "Конец боя"),
     ("on_hit", "Атака попала"),
+    ("on_attacked", "Владельца атакуют"),
     ("on_damage_dealt", "Урон нанесён"),
     ("on_damage_taken", "Урон получен"),
     ("on_block_gained", "Получена Защита"),
@@ -81,6 +82,10 @@ STATS: Options = (
     ("self.hp_percent", "Своё здоровье, %"),
     ("target.hp_percent", "Здоровье цели, %"),
     ("self.stamina", "Своя стамина"),
+    ("self.hand", "Карт в своей руке"),
+    ("event.amount", "Величина события"),
+    ("event.blocked", "Урон, принятый Защитой"),
+    ("event.hp_lost", "Урон по здоровью"),
 )
 BONUS_STATS: Options = (
     ("self.block", "Своя Защита"),
@@ -234,6 +239,12 @@ CONDITIONS: dict[str, ActionSpec] = {
         Param("op", "Сравнение", "choice", ">=", OPERATORS),
         Param("value", "Число", "int", 2, maximum=50),
     )),
+    "round": ActionSpec("Каждый N-й раунд", (
+        Param("round", "N", "compare", "multiple_of 3", minimum=1, maximum=50, prefix="multiple_of"),
+    )),
+    "attack": ActionSpec("Это атака картой", (Param("is_attack", "", "always", True),)),
+    "pierce": ActionSpec("Атака сквозь защиту", (Param("is_pierce", "", "always", True),)),
+    "by_card": ActionSpec("Действие вызвано картой", (Param("by_card", "", "always", True),)),
     "first_attack": ActionSpec("Первая атака за ход", (Param("is_first_attack_this_turn", "", "always", True),)),
     "critical": ActionSpec("Критический удар", (Param("is_crit", "", "always", True),)),
 }  # fmt: skip
@@ -270,10 +281,46 @@ def condition_kind(condition: dict) -> str | None:
 
 
 def filter_tags(rule: Any) -> list:
-    """Теги из фильтра цели: {"has_tag": "undead"} или {"has_tag_any": ["beast", "shadow"]}."""
+    """Теги из фильтра цели: {"has_tag": "undead"} или {"has_tag_any": ["beast", "shadow"]}.
+
+    Другие фильтры — обычные условия, где target — проверяемое существо.
+    """
     if not isinstance(rule, dict) or len(rule) != 1:
         return []
     if "has_tag" in rule:
         return [rule["has_tag"]]
     tags = rule.get("has_tag_any")
     return list(tags) if isinstance(tags, list) else []
+
+
+# --- когда чей эффект срабатывает ---
+
+# В этих событиях эффект принадлежит тому, кто действует, а в остальных — тому, с кем случилось.
+ACTOR_TRIGGERS = frozenset({
+    "on_play", "on_draw", "on_discard", "on_exhaust", "on_card_played_by_owner", "on_shuffle", "on_hit", "on_damage_dealt",
+    "on_stamina_spent", "on_gold_gained", "on_loot_chosen", "on_craft", "on_card_upgraded",
+})  # fmt: skip
+# Касаются всего поля сразу.
+SHARED_TRIGGERS = frozenset({"on_combat_start", "on_combat_end", "on_round_start", "on_round_end"})
+
+# --- то, что есть только у статусов, реакций и локаций ---
+
+# Что меняет модификатор. Все в процентах, кроме стоимости карт: она меняется на число.
+MODIFIED: Options = (
+    ("damage_dealt", "Урон атак владельца"),
+    ("damage_taken", "Урон атак по владельцу"),
+    ("block_gained", "Получаемая Защита"),
+    ("healing", "Лечение"),
+    ("stamina", "Стамина в начале хода"),
+    ("card_cost", "Стоимость карт"),
+)
+FLAT_MODIFIED = "card_cost"
+
+# Когда статус слабеет. Без этого поля он держится, пока его не снимут.
+EXPIRY: Options = (
+    ("by_one", "−1 в конце хода владельца"),
+    ("turn_end", "Весь в конце хода владельца"),
+    ("turn_start", "Весь в начале следующего хода владельца"),
+)
+# Что значит число рядом со статусом
+COUNTS: Options = (("stacks", "Стаки"), ("turns", "Ходы"))

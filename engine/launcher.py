@@ -1,4 +1,4 @@
-"""Общий запуск игры и редактора: одна копия программы, журнал, движок."""
+"""Общий запуск всех программ проекта: одна копия программы, журнал, движок."""
 
 from __future__ import annotations
 
@@ -9,11 +9,16 @@ from pathlib import Path
 
 import pygame
 
+from core.locale import tr
 from engine.app import Engine
 from engine.instance_lock import SingleInstanceLock
 from engine.storage import StorageManager
 
 log = logging.getLogger("launcher")
+
+
+class StartError(Exception):
+    """Программа не может начать работу. Текст ошибки увидит человек."""
 
 
 def _open_log(root: Path) -> None:
@@ -27,8 +32,7 @@ def _open_log(root: Path) -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", handlers=handlers)
 
 
-def _show_already_running(title: str) -> None:
-    message = "Программа уже запущена. Закройте другое её окно и попробуйте снова."
+def _show_message(title: str, message: str) -> None:
     print(message, file=sys.stderr)
     try:
         pygame.display.message_box(title, message, "warn")
@@ -40,13 +44,17 @@ async def launch(title: str, app_id: str, root: Path, start: Callable[[Engine], 
     """Открывает окно и работает, пока его не закроют. start показывает первый экран."""
     lock = SingleInstanceLock(root, app_id)
     if not lock.acquire():
-        _show_already_running(title)
+        _show_message(title, tr("app.already_running"))
         return 1
     try:
         _open_log(root)
         engine = Engine(StorageManager(root), title)
         start(engine)
         await engine.run()
+    except StartError as error:
+        log.error("%s", error)  # без места в коде: причина в данных, а не в программе
+        _show_message(title, str(error))
+        return 1
     except Exception:
         log.exception("Программа остановлена ошибкой")
         raise

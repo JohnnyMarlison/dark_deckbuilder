@@ -1,0 +1,30 @@
+{
+  "id": "chill",
+  "polarity": "negative",
+  "tags": [
+    "frost"
+  ],
+  "count": "stacks",
+  "max_stacks": 10,
+  "modifiers": [
+    {
+      "what": "card_cost",
+      "amount": 1
+    }
+  ],
+  "effects": [
+    {
+      "trigger": "on_card_played_by_owner",
+      "actions": [
+        {
+          "type": "remove_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "chill",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

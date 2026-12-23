@@ -1,0 +1,63 @@
+{
+  "id": "bandit_camp",
+  "tier": 3,
+  "effects": [
+    {
+      "trigger": "on_damage_dealt",
+      "condition": {
+        "all": [
+          {
+            "is_attack": true
+          },
+          {
+            "stat": "event.blocked",
+            "op": ">",
+            "value": 0
+          },
+          {
+            "stat": "event.hp_lost",
+            "op": ">",
+            "value": 0
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "bleed",
+          "stacks": 1
+        }
+      ]
+    }
+  ],
+  "modifiers": [
+    {
+      "what": "damage_dealt",
+      "percent": 15,
+      "condition": {
+        "all": [
+          {
+            "stat": "target.block",
+            "op": "==",
+            "value": 0
+          },
+          {
+            "any": [
+              {
+                "has_tag": "human",
+                "on": "self"
+              },
+              {
+                "has_tag": "rogue",
+                "on": "self"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

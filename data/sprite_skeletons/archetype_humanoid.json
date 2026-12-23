@@ -1,0 +1,77 @@
+{
+  "bones": [
+    {"name": "hips", "parent": null, "at": [0, 82], "length": 14, "angle": 0},
+    {"name": "spine", "parent": "hips", "length": 26, "angle": 3, "limits": [-35, 50]},
+    {"name": "chest", "parent": "spine", "length": 30, "angle": 4, "limits": [-25, 35]},
+    {"name": "head", "parent": "chest", "length": 30, "angle": -3, "limits": [-40, 45]},
+    {"name": "cape", "parent": "chest", "at": [-6, 28], "length": 78, "angle": 184, "limits": [150, 215]},
+    {"name": "arm_near", "parent": "chest", "at": [-4, 26], "length": 30, "angle": 196, "limits": [60, 330]},
+    {"name": "forearm_near", "parent": "arm_near", "length": 27, "angle": -92, "limits": [-145, 0]},
+    {"name": "hand_near", "parent": "forearm_near", "length": 8, "angle": 0, "limits": [-30, 30]},
+    {"name": "weapon", "parent": "hand_near", "at": [0, 4], "length": 84, "angle": -72, "limits": [-120, 60], "drops": true},
+    {"name": "arm_far", "parent": "chest", "at": [8, 26], "length": 30, "angle": 146, "limits": [60, 330]},
+    {"name": "forearm_far", "parent": "arm_far", "length": 27, "angle": -66, "limits": [-145, 0]},
+    {"name": "hand_far", "parent": "forearm_far", "length": 8, "angle": 0, "limits": [-30, 30]},
+    {"name": "offhand", "parent": "hand_far", "at": [0, 4], "length": 44, "angle": 100, "limits": [40, 160], "drops": true},
+    {"name": "thigh_near", "parent": "hips", "at": [-4, 2], "length": 42, "angle": 180, "limits": [90, 215]},
+    {"name": "shin_near", "parent": "thigh_near", "length": 42, "angle": 0, "limits": [0, 140]},
+    {"name": "foot_near", "parent": "shin_near", "length": 18, "angle": -90, "limits": [-115, -60]},
+    {"name": "thigh_far", "parent": "hips", "at": [5, 2], "length": 42, "angle": 180, "limits": [90, 215]},
+    {"name": "shin_far", "parent": "thigh_far", "length": 42, "angle": 0, "limits": [0, 140]},
+    {"name": "foot_far", "parent": "shin_far", "length": 18, "angle": -90, "limits": [-115, -60]}
+  ],
+  "legs": [
+    {"upper": "thigh_near", "lower": "shin_near", "foot": "foot_near", "stand": [-22, 7]},
+    {"upper": "thigh_far", "lower": "shin_far", "foot": "foot_far", "stand": [24, 7]}
+  ],
+  "draw_order": ["cape", "arm_far", "forearm_far", "hand_far", "offhand", "thigh_far", "shin_far", "foot_far", "thigh_near", "shin_near", "foot_near", "spine", "hips", "chest", "head", "weapon", "arm_near", "forearm_near", "hand_near"],
+  "clips": {
+    "idle": {
+      "loop": true,
+      "keys": [
+        {"t": 0},
+        {"t": 1.5, "root": [0.6, -2.6], "pose": {"spine": 1.6, "chest": -3, "head": 1.6, "arm_near": 5, "forearm_near": -5, "weapon": 2, "arm_far": -4, "forearm_far": 4, "cape": 4}},
+        {"t": 3.2}
+      ]
+    },
+    "attack": {
+      "impact": 0.34,
+      "keys": [
+        {"t": 0, "dash": 0},
+        {"t": 0.2, "root": [-6, -6], "feet": {"foot_far": [18, 12], "foot_near": [-4, 0]}, "dash": 0.45, "pose": {"spine": -8, "chest": -10, "head": 10, "arm_near": 130, "forearm_near": 112, "weapon": 24, "arm_far": -20, "forearm_far": -10, "cape": 14}},
+        {"t": 0.34, "root": [20, -12], "feet": {"foot_far": [40, 0], "foot_near": [-14, 0]}, "dash": 1, "pose": {"spine": 14, "chest": 14, "head": -10, "arm_near": 262, "forearm_near": 92, "weapon": 84, "arm_far": 50, "forearm_far": -20, "cape": 30}},
+        {"t": 0.34, "root": [20, -12], "feet": {"foot_far": [40, 0], "foot_near": [-14, 0]}, "dash": 1, "pose": {"spine": 14, "chest": 14, "head": -10, "arm_near": -98, "forearm_near": 92, "weapon": 84, "arm_far": 50, "forearm_far": -20, "cape": 30}},
+        {"t": 0.5, "root": [16, -14], "feet": {"foot_far": [40, 0], "foot_near": [-14, 0]}, "dash": 1, "pose": {"spine": 18, "chest": 16, "head": -12, "arm_near": -60, "forearm_near": 74, "weapon": 92, "arm_far": 44, "forearm_far": -16, "cape": 6}},
+        {"t": 0.74, "root": [-2, -6], "feet": {"foot_far": [6, 10], "foot_near": [-10, 8]}, "dash": 0.35, "pose": {"spine": 2, "chest": 2, "arm_near": -12, "forearm_near": 16, "weapon": 16, "arm_far": 8, "cape": -10}},
+        {"t": 0.98, "dash": 0}
+      ]
+    },
+    "cast": {
+      "impact": 0.36,
+      "keys": [
+        {"t": 0},
+        {"t": 0.3, "root": [-2, -5], "feet": {"foot_near": [-4, 0]}, "pose": {"spine": -4, "chest": -7, "head": -6, "arm_near": -10, "forearm_near": -14, "weapon": -6, "arm_far": -58, "forearm_far": 20, "hand_far": -10, "offhand": 20, "cape": 6}},
+        {"t": 0.52, "root": [1, -4], "feet": {"foot_near": [-4, 0]}, "pose": {"spine": -2, "chest": -8, "head": -8, "arm_near": -12, "forearm_near": -16, "weapon": -8, "arm_far": -66, "forearm_far": 26, "hand_far": -10, "offhand": 20, "cape": 9}},
+        {"t": 0.92}
+      ]
+    },
+    "hit": {
+      "impact": 0,
+      "keys": [
+        {"t": 0},
+        {"t": 0.07, "root": [-16, -4], "feet": {"foot_near": [-12, 0]}, "pose": {"spine": -13, "chest": -16, "head": -16, "arm_near": 26, "forearm_near": 18, "weapon": 14, "arm_far": 30, "forearm_far": 10, "cape": -16}},
+        {"t": 0.2, "root": [-13, -7], "feet": {"foot_near": [-14, 0]}, "pose": {"spine": -6, "chest": -6, "head": 4, "arm_near": 14, "forearm_near": 6, "weapon": 20, "arm_far": 18, "cape": 10}},
+        {"t": 0.52}
+      ]
+    },
+    "block": {
+      "impact": 0,
+      "keys": [
+        {"t": 0},
+        {"t": 0.08, "root": [-5, -9], "feet": {"foot_near": [-10, 0]}, "pose": {"spine": 8, "chest": 6, "head": 6, "arm_near": 12, "forearm_near": -8, "arm_far": -34, "forearm_far": -4, "offhand": 8, "cape": -8}},
+        {"t": 0.26, "root": [-9, -9], "feet": {"foot_near": [-10, 0]}, "pose": {"spine": 6, "chest": 4, "head": 4, "arm_near": 10, "forearm_near": -6, "arm_far": -28, "forearm_far": -4, "offhand": 6, "cape": 6}},
+        {"t": 0.5}
+      ]
+    }
+  }
+}

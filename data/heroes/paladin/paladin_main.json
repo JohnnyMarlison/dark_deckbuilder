@@ -1,4 +1,11 @@
 {
   "id": "paladin",
-  "name": "Паладин"
+  "name": "Паладин",
+  "tags": [
+    "human"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 85,
+  "stamina": 4,
+  "block": 10
 }

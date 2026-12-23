@@ -1,0 +1,27 @@
+{
+  "id": "dodge",
+  "polarity": "positive",
+  "count": "stacks",
+  "max_stacks": 10,
+  "effects": [
+    {
+      "trigger": "on_attacked",
+      "limit": {
+        "per_turn": 1
+      },
+      "actions": [
+        {
+          "type": "cancel_attack"
+        },
+        {
+          "type": "remove_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "dodge",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

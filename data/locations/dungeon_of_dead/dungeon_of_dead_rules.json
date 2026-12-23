@@ -1,0 +1,76 @@
+{
+  "id": "dungeon_of_dead",
+  "tier": 1,
+  "effects": [
+    {
+      "trigger": "on_death",
+      "target": {
+        "selector": "all",
+        "exclude_self": true
+      },
+      "actions": [
+        {
+          "type": "roll",
+          "chance": 0.5
+        },
+        {
+          "type": "gain_stamina",
+          "amount": 1,
+          "on_success": true
+        },
+        {
+          "type": "apply_status",
+          "status": "rage",
+          "stacks": 1,
+          "on_fail": true
+        }
+      ]
+    },
+    {
+      "trigger": "on_hit",
+      "condition": {
+        "any": [
+          {
+            "has_tag": "undead",
+            "on": "self"
+          },
+          {
+            "has_tag": "necromancer",
+            "on": "self"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "poison",
+          "stacks": 1
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "except_tags": [
+        "undead",
+        "specter",
+        "golem",
+        "construct",
+        "necromancer"
+      ],
+      "always": [
+        "corruption"
+      ]
+    },
+    {
+      "tags": [
+        "undead",
+        "necromancer"
+      ],
+      "max_hp_percent": 20
+    }
+  ]
+}

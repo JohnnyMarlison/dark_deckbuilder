@@ -6,8 +6,8 @@ import pygame
 import pytest
 from conftest import Player
 
-from core.cards import vocabulary as words
 from core.data_loader.card_library import CardLibrary
+from core.effects import vocabulary as words
 from dev_tools.card_editor.view import CardEditorView
 from engine.app import Engine
 from engine.ui_widgets import ScrollPanel
@@ -139,9 +139,7 @@ def test_edit_name_cost_effect_and_pool(author, root):
     author.key(pygame.K_s, pygame.KMOD_CTRL)
     card = saved(root, "warrior_sword")  # id прежний, хотя название другое
     assert (card["name"], card["cost"], card["pools"]) == ("Меч короля", 3, ["paladin"])
-    assert card["effects"][0]["actions"] == [
-        {"type": "deal_damage", "target": {"selector": "target"}, "amount": 10, "damage_type": "holy"}
-    ]
+    assert card["effects"][0]["actions"] == [{"type": "deal_damage", "target": {"selector": "target"}, "amount": 10, "damage_type": "holy"}]
     assert next(root.rglob("warrior_sword.json")).parent == root / "heroes" / "paladin" / "cards"
 
 

@@ -1,4 +1,12 @@
 {
   "id": "warrior",
-  "name": "Воин"
+  "name": "Воин",
+  "tags": [
+    "human",
+    "warrior"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 90,
+  "stamina": 4,
+  "block": 10
 }

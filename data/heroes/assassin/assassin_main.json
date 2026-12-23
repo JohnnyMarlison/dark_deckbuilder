@@ -1,4 +1,12 @@
 {
   "id": "assassin",
-  "name": "Ассасин"
+  "name": "Ассасин",
+  "tags": [
+    "elf",
+    "shadow"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 75,
+  "stamina": 5,
+  "block": 8
 }

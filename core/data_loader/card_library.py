@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from core.cards.card import Card
+from core.effects.rules import StatusRules, status_from
+from core.locale import Locale
 
 OWNER_KINDS = {"hero": "Герои", "common": "Общие наборы", "mob": "Мобы", "elite": "Элита", "boss": "Боссы"}
 _KIND_FOLDERS = {"hero": "heroes", "mob": "enemies/mobs", "elite": "enemies/elites", "boss": "enemies/bosses"}
@@ -33,37 +35,29 @@ class Owner:
         return f"{_KIND_FOLDERS[self.kind]}/{self.id}/cards"
 
 
-@dataclass(frozen=True)
-class Status:
-    id: str
-    name: str
-    negative: bool
-
-
 class CardLibrary:
     def __init__(self, root: Path):
         self.root = Path(root)
         self.cards: dict[str, Card] = {}
         self.owners: dict[str, Owner] = {}
-        self.statuses: dict[str, Status] = {}
-        self.tags: dict[str, str] = {}
+        self.statuses: dict[str, StatusRules] = {}
+        self.tags: dict[str, str] = {}  # id → название
+        self.text = Locale(self.root)
         self.problems: list[str] = []  # файлы, которые не удалось прочитать
         self._paths: dict[str, Path] = {}
         self.reload()
 
     def reload(self) -> None:
         self.problems = []
-        self.statuses = {
-            key: Status(key, value["name"], value["polarity"] == "negative")
-            for key, value in self._read("effects/statuses.json").items()
-        }
-        self.tags = self._read("tags.json")
+        self.text = Locale(self.root)
+        self._load_statuses()
+        self.tags = {tag: self.text(f"tag.{tag}") for tag in self.read("tags.json")}
         self._load_owners()
         self._load_cards()
 
     # --- чтение ---
 
-    def _read(self, relative: str) -> dict:
+    def read(self, relative: str) -> dict:
         path = self.root / relative
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -74,11 +68,24 @@ class CardLibrary:
             self.problems.append(f"{relative}: {error}")
             return {}
 
+    def _load_statuses(self) -> None:
+        """Статус — это папка в data/effects/. Правила проверяет GameData, здесь нужен только сам список."""
+        self.statuses = {}
+        for path in sorted((self.root / "effects").glob("*/*_effect.json")):
+            relative = path.relative_to(self.root).as_posix()
+            data = self.read(relative)
+            try:
+                if data["id"] != path.parent.name:
+                    raise ValueError("id должен совпадать с папкой")
+                self.statuses[data["id"]] = status_from(data, self.text)
+            except (KeyError, TypeError, ValueError, AttributeError) as error:
+                self.problems.append(f"{relative}: {error!r}")
+
     def _load_owners(self) -> None:
         found = []
         for kind, folder in _KIND_FOLDERS.items():
             for path in sorted((self.root / folder).glob("*/*_main.json")):
-                data = self._read(path.relative_to(self.root).as_posix())
+                data = self.read(path.relative_to(self.root).as_posix())
                 if data.get("id") != path.parent.name or not isinstance(data.get("name"), str):
                     self.problems.append(f"{path.name}: id должен совпадать с папкой, а name — быть строкой")
                     continue

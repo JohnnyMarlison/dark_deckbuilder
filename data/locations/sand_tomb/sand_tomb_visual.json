@@ -1,0 +1,22 @@
+{
+  "sky": ["#4a4034", "#7c6b52"],
+  "ground": ["#8a7558", "#2c251e"],
+  "layers": [
+    {"kind": "wall", "color": "#8d7a5e", "brick": [150, 62]},
+    {"kind": "statue", "color": "#8f7d62", "x": 430, "height": 430},
+    {"kind": "statue", "color": "#8f7d62", "x": 1490, "height": 430},
+    {"kind": "gate", "color": "#7a6850", "x": 960, "width": 230, "height": 360, "base": 640, "door": "#5e5040"},
+    {"kind": "pillar", "color": "#9a876a", "x": [180, 690, 1230, 1740], "width": 84, "base": 656},
+    {"kind": "tiles", "color": "#5d4f3d"},
+    {"kind": "sarcophagus", "color": "#8a7658", "x": 150, "y": 752, "width": 270},
+    {"kind": "sarcophagus", "color": "#8a7658", "x": 1765, "y": 752, "width": 280, "ajar": 0.2},
+    {"kind": "drift", "color": "#a58d68", "spots": [[640, 668, 300], [1330, 672, 380], [930, 664, 220]]},
+    {"kind": "bones", "color": "#a69c86", "spots": [[1560, 800, 110]]},
+    {"kind": "torch", "color": "#ff9a3c", "spots": [[690, 330], [1230, 330]]},
+    {"kind": "shaft", "color": "#ffe2a8", "beams": [[880, 620, 230], [1060, 840, 150]], "strength": 0.07}
+  ],
+  "ambient": [
+    {"kind": "motes", "color": "#ffe6b4", "count": 46, "area": [200, 120, 1500, 900], "speed": [9, 6], "size": [3, 6], "life": [6, 13], "sway": 26, "strength": 170},
+    {"kind": "fog", "color": "#c6a878", "top": 640, "height": 240, "strength": 34, "speed": 16}
+  ]
+}

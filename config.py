@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 GAME_TITLE = "Heroes Cards and Decks"
-GAME_VERSION = "0.0.1 Alpha"
+GAME_VERSION = "0.1.0 Alpha"
 APP_ID = "HeroesCardsAndDecks"  # имя папки сохранений и Мьютекса
 
 VIRTUAL_SIZE = (1920, 1080)

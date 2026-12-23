@@ -1,0 +1,66 @@
+{
+  "reactions": [
+    {
+      "id": "gas_explosion",
+      "with": [
+        "poison",
+        "burning"
+      ],
+      "effects": [
+        {
+          "trigger": "on_status_applied",
+          "actions": [
+            {
+              "type": "consume_status",
+              "target": {
+                "selector": "self"
+              },
+              "status": "poison"
+            },
+            {
+              "type": "consume_status",
+              "target": {
+                "selector": "self"
+              },
+              "status": "burning"
+            },
+            {
+              "type": "deal_damage",
+              "target": {
+                "selector": "self"
+              },
+              "amount": "= consumed_stacks * 2",
+              "damage_type": "fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infected_blood",
+      "with": [
+        "poison",
+        "bleed"
+      ],
+      "effects": [
+        {
+          "trigger": "on_status_tick",
+          "condition": {
+            "status": "poison",
+            "target_has": "bleed"
+          },
+          "actions": [
+            {
+              "type": "apply_status",
+              "target": {
+                "selector": "self"
+              },
+              "status": "bleed",
+              "stacks": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

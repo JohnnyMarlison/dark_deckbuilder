@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from config import FPS_LIMITS, IS_MOBILE, IS_WEB
+from core.locale import tr
 from engine import theme
 from engine.anchors import SCREEN_RECT, UIAnchor
 from engine.ui_widgets import Button, Choice, Divider, Label, ScrollPanel, Slider, Widget
@@ -14,12 +15,7 @@ _PAD = 44  # отступ строк от края панели
 _ROW = 92
 _CONTROL = (520, 60)
 
-_KEYS = (
-    ("Выбрать пункт", "Стрелки, Tab"),
-    ("Подтвердить", "Enter, пробел"),
-    ("Назад", "Esc"),
-    ("Полный экран", "F11, Alt+Enter"),
-)
+_KEYS = ("key_select", "key_confirm", "key_back", "key_fullscreen")
 
 
 class SettingsView(View):
@@ -32,25 +28,25 @@ class SettingsView(View):
         self._width = panel_rect.width - 24 - 2 * _PAD  # 24 — поля ScrollPanel
         save = engine.save_settings
 
-        self._heading("Экран")
-        self.fullscreen = Choice(self._control("Режим"), [(False, "В окне"), (True, "Полный экран")],
+        self._heading(tr("settings.screen"))
+        self.fullscreen = Choice(self._control(tr("settings.mode")), [(False, tr("settings.windowed")), (True, tr("settings.fullscreen"))],
                                  settings.fullscreen, engine.set_fullscreen)  # fmt: skip
-        self.fps = Choice(self._control("Кадров в секунду", "30 бережёт батарею"),
+        self.fps = Choice(self._control(tr("settings.fps"), tr("settings.fps_note")),
                           [(limit, str(limit)) for limit in FPS_LIMITS],
                           settings.fps_limit, lambda value: self._change("fps_limit", value))  # fmt: skip
-        self.animations = Choice(self._control("Анимации"), [(True, "Включены"), (False, "Выключены")],
+        self.animations = Choice(self._control(tr("settings.animations")), [(True, tr("settings.on")), (False, tr("settings.off"))],
                                  settings.animations, lambda value: self._change("animations", value))  # fmt: skip
-        self._heading("Звук")
-        self.sfx = Slider(self._control("Громкость эффектов"), settings.sfx_volume,
+        self._heading(tr("settings.sound"))
+        self.sfx = Slider(self._control(tr("settings.sfx")), settings.sfx_volume,
                           lambda value: self._change("sfx_volume", value, save=False), save)  # fmt: skip
-        self.music = Slider(self._control("Громкость музыки", "Музыки в этой версии ещё нет"), settings.music_volume,
+        self.music = Slider(self._control(tr("settings.music"), tr("settings.music_note")), settings.music_volume,
                             lambda value: self._change("music_volume", value, save=False), save)  # fmt: skip
         if not IS_MOBILE:
-            self._heading("Управление")
-            for label, keys in _KEYS:
-                self._row(label)
+            self._heading(tr("settings.controls"))
+            for key in _KEYS:
+                self._row(tr(f"settings.{key}"))
                 at = (_PAD + self._width, self._y - _ROW // 2)
-                self._rows.append(Label(at, keys, 28, theme.ASH, align="right"))
+                self._rows.append(Label(at, tr(f"settings.{key}_keys"), 28, theme.ASH, align="right"))
 
         self._rows += [self.fullscreen, self.fps, self.animations, self.sfx, self.music]
         if IS_WEB or IS_MOBILE:
@@ -58,8 +54,8 @@ class SettingsView(View):
         self.panel = ScrollPanel(panel_rect, self._rows, self._y + 20)
         self.ui.widgets = [
             self.panel,
-            Button(UIAnchor.BOTTOM_LEFT.place((280, 72)), "Назад", self.on_back),
-            Button(UIAnchor.BOTTOM_RIGHT.place((280, 72)), "Сбросить", self._ask_reset),
+            Button(UIAnchor.BOTTOM_LEFT.place((280, 72)), tr("settings.back"), self.on_back),
+            Button(UIAnchor.BOTTOM_RIGHT.place((280, 72)), tr("settings.reset"), self._ask_reset),
         ]
 
     def _heading(self, title: str) -> None:
@@ -89,8 +85,8 @@ class SettingsView(View):
             self.engine.save_settings()
 
     def _ask_reset(self) -> None:
-        self.ask("Сброс настроек", "Вернуть экран и звук к исходным значениям?",
-                 [("Сбросить", self.engine.reset_settings, True), ("Отмена", None, False)])  # fmt: skip
+        self.ask(tr("settings.reset_title"), tr("settings.reset_question"),
+                 [(tr("settings.reset"), self.engine.reset_settings, True), (tr("settings.cancel"), None, False)])  # fmt: skip
 
     def update(self, dt):
         # Значения меняются и в обход виджетов: клавишей F11 и сбросом.
@@ -104,4 +100,4 @@ class SettingsView(View):
 
     def draw_scene(self, surface):
         menu_backdrop().draw_dimmed(surface)
-        theme.draw_text(surface, "Настройки", (SCREEN_RECT.centerx, 104), 84, theme.GOLD_BRIGHT, theme.TITLE, "center")
+        theme.draw_text(surface, tr("settings.title"), (SCREEN_RECT.centerx, 104), 84, theme.GOLD_BRIGHT, theme.TITLE, "center")

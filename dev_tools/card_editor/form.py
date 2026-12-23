@@ -1,6 +1,6 @@
 """Форма карты: поля, эффекты и их параметры.
 
-Набор полей берётся из core/cards/vocabulary.py, поэтому новое действие
+Набор полей берётся из core/effects/vocabulary.py, поэтому новое действие
 появляется в редакторе само, как только его описали в словаре.
 """
 
@@ -11,10 +11,11 @@ from typing import Any
 
 import pygame
 
-from core.cards import vocabulary as words
 from core.cards.card import Card
-from core.cards.validator import MAX_COST, MAX_NAME, is_amount
+from core.cards.validator import MAX_COST, MAX_NAME
 from core.data_loader.card_library import CardLibrary
+from core.effects import vocabulary as words
+from core.effects.formula import is_amount
 from engine import theme
 from engine.ui_forms import CheckBox, Dropdown, NumberField, TextField
 from engine.ui_widgets import Button, Label, Widget

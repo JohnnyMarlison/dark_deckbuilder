@@ -1,0 +1,48 @@
+{
+  "reactions": [
+    {
+      "id": "thermal_shock",
+      "with": [
+        "chill",
+        "burning"
+      ],
+      "effects": [
+        {
+          "trigger": "on_status_applied",
+          "actions": [
+            {
+              "type": "remove_status",
+              "target": {
+                "selector": "self"
+              },
+              "status": "chill"
+            },
+            {
+              "type": "remove_status",
+              "target": {
+                "selector": "self"
+              },
+              "status": "burning"
+            },
+            {
+              "type": "apply_status",
+              "target": {
+                "selector": "self"
+              },
+              "status": "fragile",
+              "stacks": 2
+            },
+            {
+              "type": "lose_block",
+              "target": {
+                "selector": "self"
+              },
+              "amount": 0,
+              "percent": 50
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

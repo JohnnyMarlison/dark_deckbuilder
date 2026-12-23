@@ -1,4 +1,12 @@
 {
   "id": "elementalist",
-  "name": "Элементалист"
+  "name": "Элементалист",
+  "tags": [
+    "human",
+    "fire"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 60,
+  "stamina": 4,
+  "block": 5
 }

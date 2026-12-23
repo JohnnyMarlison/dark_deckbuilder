@@ -1,0 +1,21 @@
+{
+  "sky": ["#16243a", "#7f9fbd"],
+  "ground": ["#9db6cc", "#25384e"],
+  "grit": 250,
+  "layers": [
+    {"kind": "ridge", "color": "#5f7d9c", "base": 560, "height": 190},
+    {"kind": "peaks", "color": "#54718f", "snow": "#dcebf6", "base": 646, "tops": [[330, 420, 620], [1010, 330, 560], [1600, 470, 700], [690, 230, 420], [1310, 250, 420]]},
+    {"kind": "light", "color": "#bfe0f5", "x": 960, "y": 560, "radius": 620, "strength": 0.22},
+    {"kind": "pillar", "color": "#7fa6c8", "x": [170, 470, 1440, 1760], "width": 80, "base": 668, "top": 170, "cut": [430, 210, 260, 470]},
+    {"kind": "crystals", "color": "#8fc0e4", "spots": [[610, 676, 150], [1290, 672, 170], [60, 740, 260], [1870, 750, 300]], "edge": 1.5},
+    {"kind": "drift", "color": "#d6e6f2", "spots": [[320, 690, 560], [960, 670, 520], [1610, 694, 600]]},
+    {"kind": "bones", "color": "#b9c4cc", "spots": [[1180, 706, 120]]},
+    {"kind": "spears", "color": "#4c5a68", "spots": [[760, 700], [1500, 716]], "height": 140},
+    {"kind": "drift", "color": "#c3d7e6", "spots": [[120, 860, 620], [1790, 880, 700]]}
+  ],
+  "ambient": [
+    {"kind": "fog", "color": "#e6f2fa", "top": 480, "height": 320, "strength": 72, "speed": -46},
+    {"kind": "fog", "color": "#d5e6f2", "top": 720, "height": 300, "strength": 60, "speed": -70},
+    {"kind": "motes", "color": "#ffffff", "count": 330, "area": [100, -250, 2700, 900], "speed": [-300, 170], "size": [4, 11], "life": [3, 6], "sway": 14, "strength": 255}
+  ]
+}

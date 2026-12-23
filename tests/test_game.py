@@ -100,7 +100,7 @@ def test_dev_overlay(player):
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="процесс закрывается сигналом POSIX")
-@pytest.mark.parametrize("program", ["main.py --dev", "card_editor.py"])
+@pytest.mark.parametrize("program", ["main.py --dev", "card_editor.py", "battle_sandbox.py"])
 def test_real_process_and_second_copy(tmp_path, program):
     env = {**os.environ, "HCD_HOME": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"}
     script, *keys = program.split()
@@ -119,6 +119,14 @@ def test_real_process_and_second_copy(tmp_path, program):
         errors = first.communicate(timeout=10)[1]
     assert "Traceback" not in errors
     assert next(tmp_path.rglob("log.txt")).exists()
+
+
+def test_sandbox_with_wrong_folder_explains_itself(tmp_path):
+    env = {**os.environ, "HCD_HOME": str(tmp_path / "home")}
+    command = [sys.executable, "-B", str(ROOT / "battle_sandbox.py"), "--data", str(tmp_path)]
+    result = subprocess.run(command, env=env, capture_output=True, encoding="utf-8", timeout=20)
+    assert result.returncode == 1
+    assert "не хватает" in result.stderr and "Traceback" not in result.stderr
 
 
 def test_broken_settings_file_does_not_stop_launch(tmp_path):

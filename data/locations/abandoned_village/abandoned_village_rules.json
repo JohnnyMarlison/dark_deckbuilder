@@ -1,0 +1,60 @@
+{
+  "id": "abandoned_village",
+  "tier": 3,
+  "effects": [
+    {
+      "trigger": "on_combat_start",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "all"
+          },
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "trigger": "on_turn_end",
+      "condition": {
+        "all": [
+          {
+            "stat": "self.block",
+            "op": "==",
+            "value": 0
+          },
+          {
+            "any": [
+              {
+                "has_tag": "undead",
+                "on": "self"
+              },
+              {
+                "has_tag": "cursed",
+                "on": "self"
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 3
+        }
+      ]
+    }
+  ],
+  "modifiers": [
+    {
+      "what": "block_gained",
+      "percent": -20,
+      "condition": {
+        "by_card": true
+      }
+    }
+  ]
+}

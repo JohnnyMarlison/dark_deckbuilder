@@ -1,0 +1,29 @@
+{
+  "id": "thorns",
+  "polarity": "positive",
+  "tags": [
+    "physical"
+  ],
+  "count": "stacks",
+  "max_stacks": 4,
+  "expires": "turn_start",
+  "effects": [
+    {
+      "trigger": "on_damage_taken",
+      "condition": {
+        "is_attack": true
+      },
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "last_attacker"
+          },
+          "amount": "15% event_amount * stacks",
+          "damage_type": "physical",
+          "ignore_block": true
+        }
+      ]
+    }
+  ]
+}

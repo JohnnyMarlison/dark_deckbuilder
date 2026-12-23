@@ -1,4 +1,4 @@
-"""Сборка PyInstaller: игра и редактор карт в одной папке с общими библиотеками.
+"""Сборка PyInstaller: игра, редактор карт и полигон в одной папке с общими библиотеками.
 
 Запускать через installer/build.py: он готовит значок и кладёт рядом data/.
 """
@@ -29,7 +29,8 @@ def program(script, name, hidden=()):
 
 
 # dev_tools игра подключает по имени, сам PyInstaller этого не увидит.
-# Из релизной сборки нужно убрать эту строку и редактор.
+# Из релизной сборки нужно убрать dev_tools, редактор и полигон.
 game = program("main.py", "HeroesCardsAndDecks", hidden=["dev_tools"])
 editor = program("card_editor.py", "CardEditor")
-COLLECT(*game, *editor, name="HeroesCardsAndDecks", upx=False)  # noqa: F821
+sandbox = program("battle_sandbox.py", "BattleSandbox")
+COLLECT(*game, *editor, *sandbox, name="HeroesCardsAndDecks", upx=False)  # noqa: F821

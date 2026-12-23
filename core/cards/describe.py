@@ -5,8 +5,9 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any
 
-from core.cards import vocabulary as words
 from core.cards.card import Card
+from core.effects import vocabulary as words
+from core.effects.formula import spell
 
 if TYPE_CHECKING:
     from core.data_loader.card_library import CardLibrary
@@ -37,6 +38,8 @@ _ELEMENT = {"fire": "Огня", "frost": "Льда", "earth": "Земли", "air
 _STAT = {
     "self.block": "ваша Защита", "target.block": "Защита цели", "self.hp_percent": "ваше здоровье",
     "target.hp_percent": "здоровье цели", "self.stamina": "ваша стамина",
+    "self.hand": "карт в вашей руке", "event.amount": "величина события", "event.blocked": "урон, принятый Защитой",
+    "event.hp_lost": "урон по здоровью",
 }  # fmt: skip
 
 
@@ -90,13 +93,6 @@ def _accusative(name: str) -> str:
     return re.sub(r"ая\b", "ую", name)[:-1] + "у"
 
 
-def _formula(value: Any) -> str:
-    if not isinstance(value, str):
-        return str(value)
-    text = value.removeprefix("=").strip().replace("max_hp", "макс. здоровья")
-    return text.replace("consumed_stacks", "снятые стаки").replace("*", "×")
-
-
 def _status(status_id: str, library: CardLibrary) -> str:
     status = library.statuses.get(status_id)
     return status.name if status else status_id
@@ -111,7 +107,10 @@ def _action(action: dict, library: CardLibrary) -> str:
     text = writer(action, target, library)
     if text and target:
         text += _narrowing(aim, library)
-    return f"При удаче {_lower(text)}" if text and action.get("on_success") else text
+    for key, start in (("on_success", "При удаче"), ("on_fail", "При неудаче")):
+        if text and action.get(key):
+            return f"{start} {_lower(text)}"
+    return text
 
 
 def _narrowing(aim: dict, library: CardLibrary) -> str:
@@ -130,10 +129,10 @@ def _damage(action: dict, target: str, _) -> str:
         times = f" × {bonus['mult']:g}" if bonus["mult"] != 1 else ""
         extra = _BONUS.get(bonus["stat"], bonus["stat"]) + times
     if target == "self":
-        text = f"Вы теряете {_formula(amount)} здоровья" if action.get("pierce") else f"Наносит вам {_formula(amount)} урона{kind}"
+        text = f"Вы теряете {spell(amount)} здоровья" if action.get("pierce") else f"Наносит вам {spell(amount)} урона{kind}"
         text += f" + {extra}" if extra else ""
     elif isinstance(amount, str) or (extra and not amount):
-        text = f"Наносит урон{kind}{_TO.get(target, '')}: {extra if not amount else _formula(amount) + (f' + {extra}' if extra else '')}"
+        text = f"Наносит урон{kind}{_TO.get(target, '')}: {extra if not amount else spell(amount) + (f' + {extra}' if extra else '')}"
     else:
         text = f"Наносит {amount} урона{kind}{_TO.get(target, '')}" + (f" + {extra}" if extra else "")
     if action.get("pierce") and target != "self":
@@ -143,12 +142,12 @@ def _damage(action: dict, target: str, _) -> str:
 
 
 def _gain_block(action, target, _):
-    return f"Даёт {_formula(action.get('amount'))} Защиты" + ("" if target == "self" else _TO.get(target, ''))
+    return f"Даёт {spell(action.get('amount'))} Защиты" + ("" if target == "self" else _TO.get(target, ""))
 
 
 def _lose_block(action, target, _):
     amount, percent = action.get("amount", 0), action.get("percent", 0)
-    sizes = [_formula(amount)] if amount or not percent else []
+    sizes = [spell(amount)] if amount or not percent else []
     sizes += [f"{percent}%"] if percent else []
     verb = "Вы теряете" if target == "self" else "Сбивает"
     owner = "" if target in ("self", "target", "opponent") else f" {_FROM.get(target, 'с цели')}"
@@ -157,9 +156,9 @@ def _lose_block(action, target, _):
 
 def _heal(action, target, _):
     amount, percent = action.get("amount", 0), action.get("percent_of_missing", 0)
-    sizes = [f"{_formula(amount)} здоровья"] if amount or not percent else []
+    sizes = [f"{spell(amount)} здоровья"] if amount or not percent else []
     sizes += [f"{percent}% потерянного здоровья"] if percent else []
-    return f"Восстанавливает {' и '.join(sizes)}" + ("" if target == "self" else _TO.get(target, ''))
+    return f"Восстанавливает {' и '.join(sizes)}" + ("" if target == "self" else _TO.get(target, ""))
 
 
 def _apply_status(action, target, library):
@@ -197,11 +196,15 @@ def _discard(action, *_):
 
 
 def _reduce_cost(action, *_):
-    scope = {"next_card": "Следующая карта стоит", "random_in_hand": "Случайная карта в руке стоит", "all_in_hand": "Все карты в руке стоят"}
+    scope = {
+        "next_card": "Следующая карта стоит",
+        "random_in_hand": "Случайная карта в руке стоит",
+        "all_in_hand": "Все карты в руке стоят",
+    }
     until = " до конца боя" if action.get("until") == "end_of_combat" else " до конца хода"
     if action.get("scope") == "next_card" and action.get("until") == "end_of_turn":
         until = ""
-    return f"{scope.get(action.get('scope'), '')} на {_formula(action.get('amount'))} меньше{until}"
+    return f"{scope.get(action.get('scope'), '')} на {spell(action.get('amount'))} меньше{until}"
 
 
 def _add_card(action, _, library):
@@ -213,7 +216,7 @@ def _add_card(action, _, library):
 
 def _gain_stamina(action, *_):
     amount = action.get("amount", 1)
-    return f"Восстанавливает {_formula(amount)} {plural(amount, 'стамину', 'стамины', 'стамины')}"
+    return f"Восстанавливает {spell(amount)} {plural(amount, 'стамину', 'стамины', 'стамины')}"
 
 
 _CARD = {"random_card_in_hand": "случайную карту в руке", "last_played_card": "последнюю сыгранную карту"}
@@ -227,7 +230,9 @@ _WRITERS = {
     "apply_status": _apply_status,
     "remove_status": _remove_status,
     "transfer_status": lambda action, _, lib: f"Передаёт врагу {_accusative(_status(action.get('status'), lib))}",
-    "consume_status": lambda action, target, lib: f"Поглощает {_FROM.get(target, 'с цели')} {_accusative(_status(action.get('status'), lib))}",
+    "consume_status": lambda action, target, lib: (
+        f"Поглощает {_FROM.get(target, 'с цели')} {_accusative(_status(action.get('status'), lib))}"
+    ),
     "draw": _draw,
     "discard": _discard,
     "discard_hand": lambda *_: "Сбрасывает всю руку",
@@ -237,7 +242,7 @@ _WRITERS = {
     "add_card": _add_card,
     "gain_stamina": _gain_stamina,
     "set_stamina": lambda action, *_: f"Стамина становится равна {action.get('value')}",
-    "gain_gold": lambda action, *_: f"Даёт {_formula(action.get('amount'))} золота",
+    "gain_gold": lambda action, *_: f"Даёт {spell(action.get('amount'))} золота",
     "lose_gold": lambda action, *_: f"Отнимает {action.get('percent')}% золота",
     "summon": lambda action, *_: f"Призывает существо «{action.get('summon_id') or '…'}»",
     "kill": lambda action, *_: f"Убивает: {_lower(words.label_of(words.CREATURES, action.get('selector')))}",
@@ -285,6 +290,10 @@ def _condition(condition: dict, library: CardLibrary) -> str:
         return f"Если разных за ход ({_lower(words.label_of(words.COUNTERS, condition['count_distinct']))}) {op} {condition.get('value')}"
     if kind == "first_attack":
         return "Если это первая атака за ход"
-    if kind == "critical":
-        return "При критическом ударе"
+    if kind == "round":
+        return f"Каждый {str(condition['round']).split()[-1]}-й раунд"
+    simple = {"critical": "При критическом ударе", "attack": "Если это атака",
+              "pierce": "Если удар идёт сквозь защиту", "by_card": "Если это действие карты"}  # fmt: skip
+    if kind in simple:
+        return simple[kind]
     return "При особом условии"

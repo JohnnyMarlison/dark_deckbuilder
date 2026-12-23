@@ -1,4 +1,4 @@
-"""Собирает игру и редактор карт и упаковывает их в архив в builds/.
+"""Собирает игру, редактор карт и полигон и упаковывает их в архив в builds/.
 
     pip install -r requirements.txt pyinstaller pillow
     python installer/build.py

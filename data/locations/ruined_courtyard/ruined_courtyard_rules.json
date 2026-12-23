@@ -1,0 +1,28 @@
+{
+  "id": "ruined_courtyard",
+  "tier": 2,
+  "effects": [
+    {
+      "trigger": "on_combat_start",
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "all"
+          },
+          "status": "thorns",
+          "stacks": 2
+        }
+      ]
+    }
+  ],
+  "modifiers": [
+    {
+      "what": "damage_dealt",
+      "percent": 25,
+      "condition": {
+        "is_pierce": true
+      }
+    }
+  ]
+}

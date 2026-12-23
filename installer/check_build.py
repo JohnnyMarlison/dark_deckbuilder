@@ -1,4 +1,4 @@
-"""Проверяет готовый архив на Windows: распаковывает, запускает обе программы и создаёт карту.
+"""Проверяет готовый архив на Windows: распаковывает, запускает все программы и создаёт карту.
 
     python installer/check_build.py [папка для снимков экрана]
 
@@ -24,7 +24,7 @@ from PIL import ImageGrab
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from config import GAME_TITLE
+from config import GAME_TITLE, GAME_VERSION
 
 WM_CLOSE = 0x0010
 KEYBOARD, KEY_UP, UNICODE, SCANCODE = 1, 0x0002, 0x0004, 0x0008  # тип ввода и флаги SendInput
@@ -119,7 +119,7 @@ class Program:
 def main() -> None:
     shots = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()).resolve()
     shots.mkdir(parents=True, exist_ok=True)
-    (archive,) = (ROOT / "builds").glob("*-windows.zip")
+    (archive,) = (ROOT / "builds").glob(f"*-{GAME_VERSION.split()[0]}-windows.zip")
     folder = Path(tempfile.mkdtemp(prefix="проверка сборки "))  # русские буквы и пробел в пути — обычное дело
     with zipfile.ZipFile(archive) as file:
         file.extractall(folder)
@@ -140,7 +140,11 @@ def main() -> None:
     editor.close()
     card = json.loads((folder / "data" / "cards" / "unassigned" / "proverka_sborki.json").read_text(encoding="utf-8"))
     assert card["name"] == "Проверка сборки"
-    print("Архив проверен: обе программы открываются, карта создаётся и сохраняется")
+
+    sandbox = Program(folder / "BattleSandbox.exe", "Полигон - Heroes Cards and Decks", Path(tempfile.mkdtemp()))
+    sandbox.screenshot(shots / "sandbox.png")
+    sandbox.close()
+    print("Архив проверен: все программы открываются, карта создаётся и сохраняется")
 
 
 if __name__ == "__main__":

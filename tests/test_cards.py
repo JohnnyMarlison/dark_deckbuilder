@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from core.cards import vocabulary as words
 from core.cards.card import Card
 from core.cards.describe import describe
 from core.cards.validator import validate
 from core.data_loader.card_library import CardLibrary, make_id
+from core.effects import vocabulary as words
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -82,7 +82,10 @@ def test_card_text(library):
         ({"effects": [{"trigger": "on_play", "actions": [{"type": "dance"}]}]}, "неизвестное действие"),
         ({"effects": [{"trigger": "on_play", "actions": [{"type": "draw", "count": 0}]}]}, "от 1 до"),
         ({"effects": [{"trigger": "on_play", "actions": [{"type": "heal", "amount": "много"}]}]}, "число или формула"),
-        ({"effects": [{"trigger": "on_play", "actions": [{"type": "add_card", "card_id": "x", "to": "hand", "ephemeral": True}]}]}, "нет карты"),
+        (
+            {"effects": [{"trigger": "on_play", "actions": [{"type": "add_card", "card_id": "x", "to": "hand", "ephemeral": True}]}]},
+            "нет карты",
+        ),
         ({"effects": [{"trigger": "on_play", "actions": [{"type": "draw", "count": 1, "on_success": True}]}]}, "раньше броска"),
         ({"effects": [{"trigger": "on_play", "condition": {"moon": 1}, "actions": [{"type": "discard_hand"}]}]}, "неизвестное условие"),
         ({"effects": [{"trigger": "on_play", "target": {"selector": "moon"}, "actions": [{"type": "break_block"}]}]}, "неизвестная цель"),

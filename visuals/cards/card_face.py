@@ -6,6 +6,7 @@ from functools import lru_cache
 
 import pygame
 
+from core.effects import vocabulary
 from engine import theme
 
 CARD_SIZE = (270, 390)
@@ -16,7 +17,6 @@ _TINTS: dict[str, theme.Color] = {
     "spell": (68, 46, 96),
     "heal": (40, 78, 54),
 }
-_LABELS = {"attack": "Атака", "defense": "Защита", "spell": "Заклинание", "heal": "Исцеление"}
 _UNKNOWN: theme.Color = (60, 58, 66)
 
 # Значки в сетке 100×100
@@ -63,13 +63,15 @@ def draw_card(surface: pygame.Surface, pos: tuple[int, int], name: str, kind: st
     tint = _TINTS.get(kind, _UNKNOWN)
     surface.blit(theme.plate(rect.size, theme.SLATE_LIGHT, theme.OBSIDIAN, theme.GOLD, 16), rect)
 
-    title = pygame.Rect(rect.x + 56, rect.y + 14, rect.width - 76, 54)
+    title = pygame.Rect(rect.x + 68, rect.y + 14, rect.width - 84, 54)
     theme.draw_centered(surface, _fitted(name or "Без названия", (26, 23, 20, 17), title.size, theme.PARCHMENT, theme.TITLE), title.center)
 
     art = pygame.Rect(rect.x + 18, rect.y + 76, rect.width - 36, 112)
     surface.blit(theme.plate(art.size, tint, theme.OBSIDIAN, theme.GOLD_DARK, 10), art)
     theme.draw_centered(surface, _glyph(kind, 78), art.center)
-    theme.draw_text(surface, _LABELS.get(kind, kind), (rect.centerx, art.bottom + 16), 20, theme.ASH, align="center")
+    theme.draw_text(
+        surface, vocabulary.label_of(vocabulary.CARD_TYPES, kind), (rect.centerx, art.bottom + 16), 20, theme.ASH, align="center"
+    )
 
     body = pygame.Rect(rect.x + 20, art.bottom + 32, rect.width - 40, rect.bottom - art.bottom - 48)
     if text:

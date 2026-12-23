@@ -1,0 +1,64 @@
+{
+  "id": "poison",
+  "polarity": "negative",
+  "tags": [
+    "poison",
+    "dot"
+  ],
+  "count": "stacks",
+  "max_stacks": 10,
+  "on_apply": [
+    {
+      "type": "deal_damage",
+      "target": {
+        "selector": "self"
+      },
+      "amount": "1% max_hp * stacks",
+      "damage_type": "poison",
+      "ignore_block": true
+    },
+    {
+      "type": "discard",
+      "count": 1,
+      "selector": "random"
+    }
+  ],
+  "tick": {
+    "trigger": "on_turn_end",
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": {
+          "selector": "self"
+        },
+        "amount": "1% max_hp * stacks",
+        "damage_type": "poison",
+        "ignore_block": true
+      },
+      {
+        "type": "discard",
+        "count": 1,
+        "selector": "random"
+      }
+    ]
+  },
+  "effects": [
+    {
+      "trigger": "on_discard",
+      "condition": {
+        "stat": "self.hand",
+        "op": "==",
+        "value": 0
+      },
+      "actions": [
+        {
+          "type": "remove_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "poison"
+        }
+      ]
+    }
+  ]
+}

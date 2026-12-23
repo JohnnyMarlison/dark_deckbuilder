@@ -1,6 +1,7 @@
 """Тесты идут без монитора и звуковой карты и не трогают настоящие сохранения."""
 
 import os
+from pathlib import Path
 
 os.environ["SDL_VIDEODRIVER"] = "dummy"
 os.environ["SDL_AUDIODRIVER"] = "dummy"
@@ -8,10 +9,13 @@ os.environ["SDL_AUDIODRIVER"] = "dummy"
 import pygame
 import pytest
 
+from core.data_loader.game_data import GameData
 from engine.app import Engine
 from engine.storage import StorageManager
 from engine.ui_widgets import Widget
 from views.menu.main_menu_view import MainMenuView
+
+DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 class Player:
@@ -74,3 +78,9 @@ def player(storage):
     engine.running = True
     engine.push_view(MainMenuView(engine))
     return Player(engine)
+
+
+@pytest.fixture(scope="session")
+def data():
+    """Настоящие данные игры. Только для чтения."""
+    return GameData(DATA)

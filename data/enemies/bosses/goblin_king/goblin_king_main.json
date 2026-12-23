@@ -1,4 +1,10 @@
 {
   "id": "goblin_king",
-  "name": "Король гоблинов"
+  "name": "Король гоблинов",
+  "tags": [
+    "goblin"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 160,
+  "stamina": 3
 }

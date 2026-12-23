@@ -5,11 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable
 from copy import deepcopy
 
-from core.cards import vocabulary as words
 from core.cards.card import Card
 from core.cards.describe import describe
 from core.cards.validator import Report, validate
 from core.data_loader.card_library import OWNER_KINDS, CardLibrary, free_id
+from core.effects import vocabulary as words
 from dev_tools.card_editor.form import CardForm
 from engine import theme
 from engine.input_manager import InputKind
@@ -171,9 +171,7 @@ class CardEditorView(View):
     def _refresh_list(self) -> None:
         cards = self.library.cards.values()
         options = [(_ALL, f"Все карты ({len(cards)})"), (_NOWHERE, f"Ни в одном пуле ({sum(not card.pools for card in cards)})")]
-        options += [
-            (owner.id, f"{owner.name} ({sum(owner.id in card.pools for card in cards)})") for owner in self.library.owners.values()
-        ]
+        options += [(owner.id, f"{owner.name} ({sum(owner.id in card.pools for card in cards)})") for owner in self.library.owners.values()]
         self.owner_filter.options = options
         rows: list[Widget] = []
         width = self.card_list.viewport.width - 16

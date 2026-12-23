@@ -1,0 +1,21 @@
+{
+  "sky": ["#0f1019", "#4a3034"],
+  "ground": ["#3a2c26", "#120e0e"],
+  "layers": [
+    {"kind": "treeline", "color": "#2c2026", "base": 640, "height": 260, "count": 52},
+    {"kind": "treeline", "color": "#1e161b", "base": 650, "height": 170, "count": 40},
+    {"kind": "tent", "color": "#6e4032", "x": 1560, "width": 360, "height": 250},
+    {"kind": "tent", "color": "#5a4a38", "x": 330, "width": 330, "height": 226},
+    {"kind": "tent", "color": "#4c2f2a", "x": 1210, "width": 230, "height": 150, "base": 648},
+    {"kind": "banner", "color": "#7a2420", "x": 640, "height": 330, "width": 104, "drop": 170},
+    {"kind": "crate", "color": "#5e432e", "spots": [[118, 690, 62], [180, 694, 54], [146, 634, 48]]},
+    {"kind": "barrel", "color": "#6a4a30", "spots": [[1778, 700, 84], [1838, 708, 90], [1806, 640, 70]]},
+    {"kind": "campfire", "color": "#ff8a3a", "x": 930, "y": 684, "size": 66},
+    {"kind": "spears", "color": "#4e3a2c", "spots": [[500, 700], [528, 706], [1400, 694]], "height": 170},
+    {"kind": "grass", "color": "#33271f", "top": 660, "bottom": 1070, "count": 460, "height": 26}
+  ],
+  "ambient": [
+    {"kind": "fog", "color": "#8a7670", "top": 380, "height": 300, "strength": 46, "speed": 14},
+    {"kind": "motes", "color": "#ffa04a", "count": 30, "area": [860, 600, 1000, 680], "speed": [4, -60], "size": [5, 9], "life": [3, 6]}
+  ]
+}
