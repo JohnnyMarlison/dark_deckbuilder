@@ -1,0 +1,227 @@
+{
+  "id": "paladin",
+  "name": "Паладин",
+  "tags": [
+    "human"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 85,
+  "stamina": 4,
+  "block": 10,
+  "gold": 90,
+  "stance": "steadfast",
+  "abilities": [
+    {
+      "trigger": "on_card_played_by_owner",
+      "condition": {
+        "active_stance": "steadfast"
+      },
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "trigger": "on_overheal",
+      "condition": {
+        "active_stance": "steadfast"
+      },
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": "= event_amount"
+        }
+      ]
+    },
+    {
+      "trigger": "on_card_played_by_owner",
+      "condition": {
+        "all": [
+          {
+            "active_stance": "retribution"
+          },
+          {
+            "is_attack": true
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 4,
+          "damage_type": "holy",
+          "pierce": true
+        }
+      ]
+    },
+    {
+      "trigger": "on_turn_start",
+      "condition": {
+        "active_stance": "mercy"
+      },
+      "actions": [
+        {
+          "type": "remove_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "any_negative"
+        }
+      ]
+    },
+    {
+      "trigger": "on_card_played_by_owner",
+      "condition": {
+        "all": [
+          {
+            "active_stance": "mercy"
+          },
+          {
+            "cards_played_this_turn": "multiple_of 2"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 3
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "trigger": "on_stance_swapped",
+      "condition": {
+        "active_stance": "steadfast"
+      },
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 5
+        }
+      ],
+      "limit": {
+        "per_turn": 1
+      }
+    },
+    {
+      "trigger": "on_stance_swapped",
+      "condition": {
+        "active_stance": "retribution"
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "rage",
+          "stacks": 1
+        }
+      ],
+      "limit": {
+        "per_turn": 1
+      }
+    },
+    {
+      "trigger": "on_stance_swapped",
+      "condition": {
+        "active_stance": "mercy"
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "grace",
+          "stacks": 1
+        }
+      ],
+      "limit": {
+        "per_turn": 1
+      }
+    },
+    {
+      "trigger": "on_lethal",
+      "actions": [
+        {
+          "type": "survive"
+        },
+        {
+          "type": "swap_stance",
+          "stance_id": "steadfast"
+        },
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 18
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "bulwark",
+          "stacks": 1
+        }
+      ],
+      "limit": {
+        "per_battle": 1
+      }
+    }
+  ],
+  "modifiers": [
+    {
+      "what": "damage_taken",
+      "percent": 20,
+      "condition": {
+        "all": [
+          {
+            "active_stance": "retribution"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "has_tag": "undead",
+                  "on": "target"
+                },
+                {
+                  "has_tag": "demon",
+                  "on": "target"
+                },
+                {
+                  "has_tag": "cursed",
+                  "on": "target"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

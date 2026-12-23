@@ -1,0 +1,32 @@
+{
+  "id": "thief_cut",
+  "name": "Глубокий порез",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "thief"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 4,
+          "damage_type": "physical"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "bleed",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

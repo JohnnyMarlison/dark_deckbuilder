@@ -1,0 +1,189 @@
+{
+  "id": "elementalist",
+  "name": "Элементалист",
+  "tags": [
+    "human",
+    "fire"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 60,
+  "stamina": 4,
+  "block": 5,
+  "gold": 150,
+  "orb_slots": 3,
+  "abilities": [
+    {
+      "trigger": "on_turn_start",
+      "condition": {
+        "stat": "self.hp_percent",
+        "op": ">",
+        "value": 20
+      },
+      "actions": [
+        {
+          "type": "gain_stamina",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "trigger": "on_card_played_by_owner",
+      "condition": {
+        "count_distinct": "elements_charged_this_turn",
+        "op": ">=",
+        "value": 3
+      },
+      "actions": [
+        {
+          "type": "gain_stamina",
+          "amount": 1
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ],
+      "limit": {
+        "per_turn": 1
+      }
+    },
+    {
+      "trigger": "on_resonance",
+      "condition": {
+        "resonance": "fire"
+      },
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "opponent"
+          },
+          "amount": 12,
+          "damage_type": "fire"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "opponent"
+          },
+          "status": "burning",
+          "stacks": 2
+        }
+      ]
+    },
+    {
+      "trigger": "on_resonance",
+      "condition": {
+        "resonance": "frost"
+      },
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 8
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "opponent"
+          },
+          "status": "chill",
+          "stacks": 2
+        }
+      ]
+    },
+    {
+      "trigger": "on_resonance",
+      "condition": {
+        "resonance": "earth"
+      },
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 10
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "opponent"
+          },
+          "status": "fragile",
+          "stacks": 2
+        }
+      ]
+    },
+    {
+      "trigger": "on_resonance",
+      "condition": {
+        "resonance": "air"
+      },
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "opponent"
+          },
+          "amount": 8,
+          "damage_type": "lightning",
+          "pierce": true
+        },
+        {
+          "type": "gain_stamina",
+          "amount": 1
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "trigger": "on_lethal",
+      "actions": [
+        {
+          "type": "survive"
+        },
+        {
+          "type": "spend_orbs"
+        },
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": "= consumed_stacks * 10"
+        }
+      ],
+      "limit": {
+        "per_battle": 1
+      }
+    }
+  ],
+  "modifiers": [
+    {
+      "what": "damage_dealt",
+      "percent": 35,
+      "condition": {
+        "any": [
+          {
+            "has_tag": "construct",
+            "on": "target"
+          },
+          {
+            "has_tag": "elemental",
+            "on": "target"
+          },
+          {
+            "has_tag": "specter",
+            "on": "target"
+          }
+        ]
+      }
+    }
+  ]
+}

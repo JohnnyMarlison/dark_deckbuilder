@@ -1,0 +1,19 @@
+{
+  "sky": ["#120d15", "#2a1a24"],
+  "ground": ["#2c202a", "#0b080c"],
+  "layers": [
+    {"kind": "wall", "color": "#33252f", "brick": [104, 42], "contrast": 0.16},
+    {"kind": "window", "color": "#ff4a30", "x": [480, 960, 1440], "base": 500, "width": 104, "height": 330},
+    {"kind": "pillar", "color": "#3a2b38", "x": [230, 720, 1200, 1690], "width": 96, "base": 656},
+    {"kind": "banner", "color": "#5c1a20", "x": 1690, "height": 520, "width": 120, "drop": 280},
+    {"kind": "banner", "color": "#5c1a20", "x": 230, "height": 520, "width": 120, "drop": 280},
+    {"kind": "tiles", "color": "#1b131a"},
+    {"kind": "crystals", "color": "#2f2436", "spots": [[70, 720, 240], [1850, 726, 270]], "edge": 2.6},
+    {"kind": "bones", "color": "#8f8474", "spots": [[480, 690, 210], [1440, 692, 220], [960, 660, 130]]},
+    {"kind": "brazier", "color": "#8a3cff", "spots": [[720, 716], [1200, 716]], "core": "#120a18", "size": 104}
+  ],
+  "ambient": [
+    {"kind": "motes", "color": "#ff6a3a", "count": 34, "area": [100, 700, 1820, 1080], "speed": [6, -52], "size": [5, 10], "life": [4, 9]},
+    {"kind": "fog", "color": "#5a2a3a", "top": 620, "height": 300, "strength": 60, "speed": -10}
+  ]
+}

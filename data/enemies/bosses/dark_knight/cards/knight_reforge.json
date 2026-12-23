@@ -1,0 +1,23 @@
+{
+  "id": "knight_reforge",
+  "name": "Перековка доспеха",
+  "type": "defense",
+  "cost": 1,
+  "pools": [
+    "dark_knight"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 12
+        }
+      ]
+    }
+  ]
+}

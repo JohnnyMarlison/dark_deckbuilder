@@ -1,0 +1,70 @@
+{
+  "id": "paladin_barrier",
+  "name": "Освящённый барьер",
+  "type": "defense",
+  "cost": 1,
+  "pools": [
+    "paladin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 7
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "condition": {
+        "active_stance": "steadfast"
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "thorns",
+          "stacks": 2
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "condition": {
+        "active_stance": "retribution"
+      },
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "all_enemies"
+          },
+          "amount": 5,
+          "damage_type": "holy"
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "condition": {
+        "active_stance": "mercy"
+      },
+      "actions": [
+        {
+          "type": "remove_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "any_negative"
+        }
+      ]
+    }
+  ]
+}

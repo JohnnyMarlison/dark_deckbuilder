@@ -1,0 +1,35 @@
+{
+  "id": "paladin_hammer",
+  "name": "Тяжелый молот",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "paladin"
+  ],
+  "modifiers": [
+    {
+      "what": "card_cost",
+      "amount": -1,
+      "condition": {
+        "count_distinct": "stances_activated_this_turn",
+        "op": ">=",
+        "value": 1
+      }
+    }
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 12,
+          "damage_type": "physical"
+        }
+      ]
+    }
+  ]
+}

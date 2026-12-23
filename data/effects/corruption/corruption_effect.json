@@ -1,0 +1,28 @@
+{
+  "id": "corruption",
+  "polarity": "negative",
+  "count": "turns",
+  "expires": "by_one",
+  "modifiers": [
+    {
+      "what": "healing",
+      "percent": -50
+    }
+  ],
+  "effects": [
+    {
+      "trigger": "on_heal_blocked",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "self"
+          },
+          "amount": "= event_amount",
+          "damage_type": "poison",
+          "ignore_block": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "ai": {
+    "type": "rotation",
+    "loop": [
+      "lich_plague",
+      "lich_cold",
+      "lich_barrier",
+      "lich_soul"
+    ],
+    "phases": {
+      "2": [
+        "lich_soul",
+        "lich_cold",
+        "lich_plague",
+        "lich_barrier"
+      ],
+      "3": [
+        "lich_doom",
+        "lich_soul",
+        "lich_cold"
+      ]
+    }
+  }
+}

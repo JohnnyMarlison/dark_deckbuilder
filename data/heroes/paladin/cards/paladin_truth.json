@@ -1,0 +1,31 @@
+{
+  "id": "paladin_truth",
+  "name": "Слово Истины",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "paladin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "weak",
+          "stacks": 1
+        },
+        {
+          "type": "lose_block",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 6
+        }
+      ]
+    }
+  ]
+}

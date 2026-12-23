@@ -1,0 +1,11 @@
+{
+  "id": "thief",
+  "name": "Ночной вор",
+  "tags": [
+    "human",
+    "rogue"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 48,
+  "stamina": 3
+}

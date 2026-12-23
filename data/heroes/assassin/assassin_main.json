@@ -1,0 +1,66 @@
+{
+  "id": "assassin",
+  "name": "Ассасин",
+  "tags": [
+    "elf",
+    "shadow"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 75,
+  "stamina": 5,
+  "block": 8,
+  "gold": 120,
+  "bounty": {
+    "tags": [
+      "human",
+      "goblin",
+      "rogue"
+    ],
+    "percent": 15
+  },
+  "abilities": [
+    {
+      "trigger": "on_card_played_by_owner",
+      "condition": {
+        "cards_played_this_turn": "multiple_of 4"
+      },
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 4
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "dodge",
+          "stacks": 1
+        }
+      ]
+    },
+    {
+      "trigger": "on_damage_taken",
+      "condition": {
+        "stat": "self.hp_percent",
+        "op": "<",
+        "value": 50
+      },
+      "actions": [
+        {
+          "type": "discard_hand"
+        },
+        {
+          "type": "draw",
+          "count": 5
+        }
+      ],
+      "limit": {
+        "per_battle": 1
+      }
+    }
+  ]
+}

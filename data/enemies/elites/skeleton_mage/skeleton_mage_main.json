@@ -1,0 +1,11 @@
+{
+  "id": "skeleton_mage",
+  "name": "Скелет-маг",
+  "tags": [
+    "undead",
+    "necromancer"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 110,
+  "stamina": 3
+}

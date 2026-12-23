@@ -1,0 +1,32 @@
+{
+  "id": "knight_flame",
+  "name": "Пылающая булава",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "dark_knight"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 11,
+          "damage_type": "fire"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "burning",
+          "stacks": 2
+        }
+      ]
+    }
+  ]
+}

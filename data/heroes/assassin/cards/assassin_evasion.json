@@ -1,0 +1,27 @@
+{
+  "id": "assassin_evasion",
+  "name": "Ловкий уворот",
+  "type": "defense",
+  "cost": 0,
+  "pools": [
+    "assassin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 6
+        },
+        {
+          "type": "gain_stamina",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

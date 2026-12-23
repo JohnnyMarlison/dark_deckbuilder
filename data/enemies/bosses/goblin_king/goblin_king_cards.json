@@ -1,0 +1,25 @@
+{
+  "ai": {
+    "type": "rotation",
+    "loop": [
+      "king_club",
+      "king_slash",
+      "king_guard",
+      "king_greed"
+    ],
+    "phases": {
+      "2": [
+        "king_cry",
+        "king_slash",
+        "king_club",
+        "king_guard"
+      ],
+      "3": [
+        "king_cry",
+        "king_slash",
+        "king_club",
+        "king_greed"
+      ]
+    }
+  }
+}

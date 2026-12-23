@@ -1,0 +1,46 @@
+{
+  "id": "dark_knight",
+  "name": "Тёмный рыцарь",
+  "tags": [
+    "human",
+    "cursed",
+    "warrior"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 180,
+  "stamina": 3,
+  "phases": [
+    60,
+    30
+  ],
+  "abilities": [
+    {
+      "trigger": "on_phase_change",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 15
+        }
+      ]
+    },
+    {
+      "trigger": "on_turn_start",
+      "condition": {
+        "phase": 3
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "rage",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

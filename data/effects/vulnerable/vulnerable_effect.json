@@ -1,0 +1,12 @@
+{
+  "id": "vulnerable",
+  "polarity": "negative",
+  "count": "turns",
+  "expires": "by_one",
+  "modifiers": [
+    {
+      "what": "damage_taken",
+      "percent": 25
+    }
+  ]
+}

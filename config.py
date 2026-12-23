@@ -1,27 +1,28 @@
-import os
+"""Глобальные константы игры. Без pygame, чтобы их мог читать и core/."""
+
 import sys
+from pathlib import Path
+
+GAME_TITLE = "Heroes Cards and Decks"
+GAME_VERSION = "0.2.1 Alpha"
+APP_ID = "HeroesCardsAndDecks"  # имя папки сохранений и Мьютекса
+
+VIRTUAL_SIZE = (1920, 1080)
+SAFE_MARGIN = 48
+FPS_LIMITS = (30, 60)
+
+IS_WEB = sys.platform == "emscripten"
+IS_MOBILE = sys.platform in ("android", "ios")
 
 
-def resource_path(relative_path: str) -> str:
-    """Возвращает корректный путь к ресурсам как при запуске из Python, так и внутри .exe."""
-    base_path = getattr(sys, "_MEIPASS", os.path.abspath("."))
-    return os.path.join(base_path, relative_path)
+def resource_path(relative: str) -> Path:
+    """Путь к файлу игры: и при запуске из исходников, и внутри собранного .exe."""
+    base = getattr(sys, "_MEIPASS", None) or Path(__file__).resolve().parent
+    return Path(base) / relative
 
 
-SCREEN_WIDTH = 1920
-SCREEN_HEIGHT = 1080
-SCREEN_TITLE = "Тёмный Колодострой — Dark Fantasy v3"
-
-TYPE_COLORS = {
-    "Атака": (110, 26, 26),       # Запекшаяся кровь
-    "Защита": (32, 52, 74),       # Вороненая сталь
-    "Заклинание": (66, 28, 84),   # Темный аметист
-    "Исцеление": (28, 72, 48),    # Болотный изумруд
-}
-
-BG_DARK = (14, 13, 18)            # Обсидиановый фон
-PANEL_DARK = (24, 22, 30)         # Темный сланец
-PANEL_ENEMY = (36, 18, 22)        # Мрачный багрянец
-BORDER_GOLD = (168, 134, 62)      # Тусклое состаренное золото
-TEXT_PARCHMENT = (224, 214, 195)  # Цвет старого пергамента
-TEXT_MUTED = (138, 130, 120)      # Пепельный текст
+def data_root() -> Path:
+    """Папка data/. В сборке она лежит рядом с .exe, чтобы карты можно было править и забирать."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).parent / "data"
+    return resource_path("data")

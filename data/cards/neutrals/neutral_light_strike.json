@@ -1,0 +1,24 @@
+{
+  "id": "neutral_light_strike",
+  "name": "Лёгкий удар",
+  "type": "attack",
+  "cost": 0,
+  "pools": [
+    "neutrals"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 5,
+          "damage_type": "physical"
+        }
+      ]
+    }
+  ]
+}

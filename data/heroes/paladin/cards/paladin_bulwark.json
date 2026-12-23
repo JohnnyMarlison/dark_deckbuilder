@@ -1,0 +1,31 @@
+{
+  "id": "paladin_bulwark",
+  "name": "Несокрушимый оплот",
+  "type": "defense",
+  "cost": 2,
+  "pools": [
+    "paladin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 12
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "bulwark",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

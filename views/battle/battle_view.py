@@ -1,479 +1,173 @@
-import math
-import arcade
-from config import SCREEN_WIDTH, SCREEN_HEIGHT, BG_DARK, BORDER_GOLD, TEXT_PARCHMENT
-from core.card import Card, load_card_library
-from core.combat import CombatEngine, CombatEvent
-from core.enemy import Enemy
-from core.events import bus
-from core.records import check_stage_achievements
-from core.run_state import RunState
-from visuals.effects.vfx_director import VFXDirector
-from visuals.locations import draw_location_background
-from visuals.sprites.avatar import CharacterAvatar
-from visuals.ui.card_widget import CardWidget
-from visuals.ui.icons import draw_enemy_choice_icons
-from visuals.ui.text_cache import TextCache
-from views.battle.battle_hud import BattleHUD
-from views.battle.battle_modals import BattleModals
-from views.battle.pause_menu import BattlePauseMenu
+"""Экран боя: герой против врага на уровне похода."""
+
+from __future__ import annotations
+
+from functools import partial
+from typing import TYPE_CHECKING
+
+import pygame
+
+from core.combat.events import MISSED, Event
+from core.entities.ai_patterns import Intent, foresee, next_card
+from core.entities.creature import CardCopy
+from core.locale import tr
+from engine import theme
+from engine.input_manager import InputEvent, InputKind
+from engine.ui_widgets import Button
+from views.base_view import View
+from views.battle import hud
+from views.battle.hand import HandCard, deal, draw_raised, look_of
+from visuals.battle.stage import BattleStage
+from visuals.ui.road import draw_road
+
+if TYPE_CHECKING:
+    from views.campaign import Campaign
+
+_CENTER = 905  # середина поля между бойцами
+_HAND_X = 890
+_INTENTS = pygame.Rect(1544, 96, 340, 400)
 
 
+class BattleView(View):
+    def __init__(self, trip: Campaign):
+        super().__init__(trip.engine)
+        self.trip, self.data = trip, trip.data
+        self.battle = trip.run.battle(self.data)
+        self.hero, self.enemy = self.battle.sides[0][0], self.battle.sides[1][0]
+        self.stage = BattleStage(self.battle, self.data, self.engine.settings.animations)
+        self.stage.on_event = self._watch
+        self.intents: list[Intent] = []
+        self.last_turn: list[Intent] = []  # что враг сыграл в свой прошлый ход
+        self._level = trip.run.current
+        self._level_number = trip.run.level
+        self._message, self._message_left = "", 0.0
+        self._pointer = (0, 0)
+        self._recorded = False
+        self.end_button = Button((1620, 980, 260, 68), tr("battle.end_turn"), self.end_turn, primary=True)
+        self.draw_button = Button((1620, 912, 126, 52), "", partial(self._open_pile, "draw"), size=24)
+        self.discard_button = Button((1754, 912, 126, 52), "", partial(self._open_pile, "discard"), size=24)
+        self.next_button = Button((_CENTER - 170, 520, 340, 78), tr("battle.next"), trip.show, primary=True)
+        self._tools = [Button((36, 28, 150, 52), tr("battle.pause"), self.on_back, size=26), self.draw_button, self.discard_button]
+        self._refresh()
 
-class BattleView(arcade.View):
-    def __init__(self, run: RunState):
-        super().__init__()
-        self.run = run
-        self.hero = run.hero
-        self.enemy: Enemy | None = None
-        self.engine = CombatEngine(self.run)
-        self.scale = 1.0
+    # --- ход игрока ---
 
-
-
-        self.substate = "FIGHT"  # "FIGHT" | "BOSS_VICTORY"
-        self.message = ""
-        self.turn_count = 1
-        self.boss_rewards: list[Card] = []
-
-        self.player_avatar: CharacterAvatar | None = None
-        self.enemy_avatar: CharacterAvatar | None = None
-
-        self.hand_widgets: list[CardWidget] = []
-        self.playing_widget: CardWidget | None = None
-        self.play_timer = 0.0
-
-        self.enemy_playing_widget: CardWidget | None = None
-        self.enemy_attack_pending = False
-        self.enemy_turn_timer = 0.0
-
-        # Координаты кнопок (левый стек опущен к нижнему краю, чтобы сверху осталось место под перки)
-        self.end_turn_btn = (SCREEN_WIDTH - 150, 220, 230, 58)
-        self.deck_btn = (115, 172, 175, 54)
-        self.discard_btn = (115, 106, 175, 54)
-        self.pause_btn_rect = (115, 48, 175, 36)
-
-        self.end_turn_hovered = False
-        self.end_turn_scale = 1.0
-
-        self.deck_hovered = False
-        self.discard_hovered = False
-        self.pause_btn_hovered = False
-
-
-        self.hourglass_angle = 0.0
-        self.deck_anim_time = 0.0
-        self.discard_anim_time = 0.0
-
-        self.ui_text = TextCache()
-        self.vfx = VFXDirector(self)
-        self.hud = BattleHUD(self)
-        self.modals = BattleModals(self)
-        self.pause_menu = BattlePauseMenu(self)
-
-        self.auto_end_timer = 0.0
-
-        self._stage_initialized = False
-
-    def on_show_view(self):
-        arcade.set_background_color(BG_DARK)
-        if not self._stage_initialized:
-            self._stage_initialized = True
-            self._setup_stage()
-
-    def _setup_stage(self):
-        self.auto_end_timer = 0.0
-        self.substate = "FIGHT"
-        self.turn_count = 1
-        self.playing_widget = None
-        self.enemy_playing_widget = None
-        self.enemy_attack_pending = False
-        self.vfx.clear()
-
-        self.enemy = self.engine.setup_encounter()
-        start_events = self.engine.begin_player_turn()
-        self._spawn_visuals_for_events(start_events)
-
-        self.player_avatar = CharacterAvatar(self.hero.name, x=695, y=568, scale=1.85, flip=False)
-        enemy_scale = 2.25 if self.enemy.role in ("Тёмный Рыцарь", "Скелет-гигант") else (
-            2.05 if self.enemy.is_boss else 1.85)
-        self.enemy_avatar = CharacterAvatar(self.enemy.role, x=SCREEN_WIDTH - 695, y=568, scale=enemy_scale, flip=True)
-
-        self.message = f"Этап {self.run.round_idx}/3 (Ход {self.turn_count}). Ваш ход!"
-        self._sync_hand_widgets()
-
-    def _sync_hand_widgets(self):
-        cards = self.hero.hand
-        if not cards:
-            self.hand_widgets.clear()
+    def _refresh(self) -> None:
+        """Рука, кнопки и намерения после любого действия."""
+        if self.battle.finished:
+            self._record()
+            self.ui.widgets = [*self._tools]
             return
+        cards = deal(self.ui.widgets, self.hero.hand, _HAND_X, self._new_card)
+        self.ui.widgets = [*self._tools, self.end_button, *cards]
+        self.draw_button.label = tr("battle.draw_pile", count=len(self.hero.draw_pile))
+        self.discard_button.label = tr("battle.discard_pile", count=len(self.hero.discard_pile))
+        if self.battle.active_side == 0:
+            self.intents = foresee(self.battle)
 
-        existing_map = {id(w.data): w for w in self.hand_widgets}
-        new_widgets: list[CardWidget] = []
+    def _new_card(self, copy: CardCopy) -> HandCard:
+        return HandCard(copy, partial(look_of, self.battle, self.hero, self.data.library), self.play)
 
-        max_span = 1240
-        step = min(255, max_span / max(1, len(cards)))
-        start_x = SCREEN_WIDTH / 2 - (len(cards) - 1) * step / 2
-        deck_x, deck_y = self.deck_btn[0], self.deck_btn[1]
-
-        for idx, c in enumerate(cards):
-            tx = start_x + idx * step
-            ty = 200
-            w = existing_map.get(id(c))
-            if w is None:
-                w = CardWidget(c, x=deck_x, y=deck_y, cost=c.cost)
-                w.scale = 0.25
-            w.target_x = tx
-            w.target_y = ty
-            new_widgets.append(w)
-
-        self.hand_widgets = new_widgets
-
-    def _spawn_visuals_for_events(self, events):
-        if not isinstance(events, (list, tuple)):
+    def play(self, copy: CardCopy) -> None:
+        if self.stage.busy:
             return
-        for ev in events:
-            if isinstance(ev, str) or not isinstance(ev, CombatEvent):
-                continue
-            if ev.kind == "damage":
-                bus.emit("damage_dealt", target=ev.target, value=ev.value, blocked=ev.blocked)
-            elif ev.kind == "block":
-                bus.emit("block_gained", target=ev.target, value=ev.value)
-            elif ev.kind == "strip_block":
-                bus.emit("strip_block", target=ev.target, value=ev.value)
-            elif ev.kind == "heal" and ev.value > 0:
-                bus.emit("heal_gained", target=ev.target, value=ev.value)
-            elif ev.kind == "stamina":
-                bus.emit("stamina_gained", value=ev.value)
-            elif ev.kind == "steal_stamina":
-                bus.emit("stamina_stolen", value=ev.value)
-
-    def _start_play_card(self, widget: CardWidget):
-        if self.playing_widget or self.enemy_attack_pending or self.substate != "FIGHT":
+        reason = self.battle.why_not(self.hero, copy)
+        if reason:
+            self._message, self._message_left = tr(f"battle.why.{reason}"), 2.0
             return
-        card = widget.data
-        if self.hero.stamina < card.cost:
-            self.message = "Недостаточно стамины!"
-            return
+        self.battle.play(self.hero, copy, self.enemy)
+        self._refresh()
 
-        # Списание стамины произойдёт один раз внутри engine.play_player_card()
-        if card in self.hero.hand:
-            self.hero.hand.remove(card)
-        self._sync_hand_widgets()
+    def end_turn(self) -> None:
+        if not self.stage.busy and self.battle.is_active(self.hero):
+            self.battle.end_turn()
+            self.last_turn = []
+            self._refresh()
 
-        widget.is_playing = True
-        widget.hovered = False
-        widget.target_x = SCREEN_WIDTH / 2
-        widget.target_y = 590
-        self.playing_widget = widget
-        self.play_timer = 0.35
-        bus.emit("card_played", card=card)
-
-    def _open_stage_reward(self):
-        import importlib
-        import pkgutil
-        import views
-
-        self.vfx.unbind()
-        for _, mod_name, is_pkg in pkgutil.walk_packages(views.__path__, views.__name__ + "."):
-            if is_pkg or "reward" not in mod_name.lower():
-                continue
-            module = importlib.import_module(mod_name)
-            for attr_name in ("StageRewardView", "RewardView"):
-                reward_cls = getattr(module, attr_name, None)
-                if reward_cls is not None:
-                    self.window.show_view(reward_cls(self.run))
-                    return
-        raise ModuleNotFoundError("Не найден экран наград в пакете views/")
-
-    def _resolve_player_card(self, widget: CardWidget):
-        events, outcome = self.engine.play_player_card(widget.data)
-        self._spawn_visuals_for_events(events)
-        self._sync_hand_widgets()
-
-
-        if outcome == "STAGE_REWARD":
-            self._open_stage_reward()
-        elif outcome == "BOSS_REWARD":
-            self._prepare_boss_victory()
-        elif outcome == "FINAL_VICTORY":
-            self.vfx.unbind()
-            self._prepare_boss_victory()
-
-        if outcome == "GAME_OVER":
-            self.vfx.unbind()
-            self.substate = "GAME_OVER"
-            self.ng_exit_btn = (SCREEN_WIDTH / 2, 415, 330, 62)
-            self.message = "ВЫ ПАЛИ ВО ТЬМЕ !"
-            return
-
-        if outcome == "CONTINUE" and not self.hero.hand and self.substate == "FIGHT":
-                self.auto_end_timer = 0.35
-
-
-    def _prepare_boss_victory(self):
-        all_cards = list(load_card_library().values())
-        class_tag = self.hero.name.upper()
-        pool = [c for c in all_cards if c.hero_class == class_tag or c.neutral]
-        import random
-        chosen = random.sample(pool, min(4, len(pool)))
-        self.boss_rewards = [c.create_upgraded_copy() for c in chosen]
-        self.modals.setup_boss_rewards(self.boss_rewards)
-        self.substate = "BOSS_VICTORY"
-        self.message = "Босс повержен! Выберите 2 карты в награду."
-
-    def _end_player_turn(self):
-        if self.playing_widget or self.enemy_attack_pending or not self.enemy or self.substate != "FIGHT":
-            return
-        res = self.engine.end_player_turn()
-        act = (res if not isinstance(res, tuple) else res) or getattr(self.enemy, "planned_action", None)
-        self._sync_hand_widgets()
-
-        self.enemy_attack_pending = True
-        self.enemy_turn_timer = 0.75
-        self.message = f"Этап {self.run.round_idx}/3 (Ход {self.turn_count}). Ход противника..."
-
-        if act:
-            ew = CardWidget(act, x=SCREEN_WIDTH - 695, y=585, cost=0)
-            ew.target_x = SCREEN_WIDTH / 2
-            ew.target_y = 610
-            ew.is_playing = True
-            self.enemy_playing_widget = ew
-            bus.emit("enemy_action_started", action=act)
-
-        self._sync_hand_widgets()
-
-    def _resolve_enemy_turn(self):
-        self.enemy_playing_widget = None
-        if not self.enemy or not self.engine:
-            return
-
-        events, status = self.engine.resolve_enemy_turn()
-        self._spawn_visuals_for_events(events)
-
-        if status == "GAME_OVER":
-            self.vfx.unbind()
-            self.substate = "GAME_OVER"
-            self.ng_exit_btn = (SCREEN_WIDTH / 2, 415, 330, 62)
-            self.message = "ВЫ ПАЛИ ВО ТЬМЕ !"
-            return
-
-        start_events = self.engine.begin_player_turn()
-        self._spawn_visuals_for_events(start_events)
-        self.turn_count += 1
-        self.message = f"Этап {self.run.round_idx}/3 (Ход {self.turn_count}). Ваш ход!"
-        self._sync_hand_widgets()
-
-
-    def _advance_after_boss(self):
-        self.vfx.unbind()
-        ng = getattr(self.run, "ng_level", 0)
-        if self.enemy:
-            check_stage_achievements(self.hero.name, self.run.stage, ng, self.enemy.role)
-
-        if self.run.stage >= 3:
-            self.vfx.unbind()
-            self.substate = "FINAL_VICTORY"
-            self.ng_continue_btn = (SCREEN_WIDTH / 2 - 190, 415, 330, 62)
-            self.ng_exit_btn = (SCREEN_WIDTH / 2 + 190, 415, 330, 62)
+    def _enemy_acts(self) -> None:
+        copy = next_card(self.battle, self.enemy)
+        if copy:
+            self.battle.play(self.enemy, copy, self.hero)
         else:
-            self.run.advance_world()
-            self.window.show_view(BattleView(self.run))
+            self.battle.end_turn()
+        self._refresh()
 
-    def on_update(self, delta_time: float):
-        if self.pause_menu.is_open:
+    def _record(self) -> None:
+        """Исход записывается сразу: закрыв игру во время анимации, бой не переиграть."""
+        if not self._recorded:
+            self._recorded = True
+            self.trip.run.finish(self.data, self.battle)
+            self.trip.save()
+
+    # --- окна ---
+
+    def _open_pile(self, pile: str) -> None:
+        cards = [copy.card for copy in (self.hero.draw_pile if pile == "draw" else self.hero.discard_pile)]
+        self.trip.open_cards(tr(f"battle.{pile}_title"), cards)
+
+    def on_back(self) -> None:
+        if self._recorded:
             return
+        buttons = [(tr("battle.leave"), self.trip.leave, False), (tr("battle.stay"), None, True)]
+        self.ask(tr("battle.pause"), tr("battle.leave_note"), buttons)
 
-        if self.player_avatar:
-            self.player_avatar.update(delta_time)
-        if self.enemy_avatar:
-            self.enemy_avatar.update(delta_time)
+    # --- кадр ---
 
-        for w in self.hand_widgets:
-            w.update(delta_time)
-
-        if self.playing_widget:
-            self.playing_widget.update(delta_time)
-            self.play_timer -= delta_time
-            if self.play_timer <= 0:
-                finished = self.playing_widget
-                finished.is_playing = False
-                self.playing_widget = None
-                self._resolve_player_card(finished)
-
-        if self.enemy_playing_widget:
-            self.enemy_playing_widget.update(delta_time)
-
-        if self.enemy_attack_pending:
-            self.enemy_turn_timer -= delta_time
-            if self.enemy_turn_timer <= 0:
-                self.enemy_attack_pending = False
-                self._resolve_enemy_turn()
-
-        if self.auto_end_timer > 0:
-            self.auto_end_timer -= delta_time
-            if self.auto_end_timer <= 0:
-                self.auto_end_timer = 0.0
-                if not self.hero.hand and self.substate == "FIGHT" and not self.playing_widget and not self.enemy_attack_pending:
-                    self._end_player_turn()
-
-        self.hourglass_angle = (self.hourglass_angle - delta_time * 1.8) % (math.pi * 2) if (self.end_turn_hovered and self.substate == "FIGHT") else 0.0
-        self.deck_anim_time += delta_time * (3.5 if self.deck_hovered else 0.8)
-        self.discard_anim_time += delta_time * (3.5 if self.discard_hovered else 0.8)
-
-        self.vfx.update(delta_time)
-        can_end = (self.substate == "FIGHT" and not self.enemy_attack_pending and self.playing_widget is None)
-        target_scale = 1.08 if (self.end_turn_hovered and can_end) else 1.0
-        self.end_turn_scale += (target_scale - self.end_turn_scale) * min(1.0, delta_time * 14.0)
-
-    def on_draw(self):
-        self.clear()
-        anim_time = self.player_avatar.time if self.player_avatar else 0.0
-        draw_location_background(self.run.current_location_name, anim_time)
-
-        shake_x, shake_y = self.vfx.get_shake_offset()
-        arcade.draw_ellipse_filled(SCREEN_WIDTH / 2 + shake_x, 505 + shake_y, 1220, 145, (18, 17, 24, 225))
-        arcade.draw_ellipse_outline(SCREEN_WIDTH / 2 + shake_x, 505 + shake_y, 1220, 145, (75, 62, 48, 160), 2)
-
-        if self.player_avatar:
-            self.player_avatar.draw()
-        if self.enemy_avatar:
-            self.enemy_avatar.draw()
-            if self.substate == "FIGHT" and not self.enemy_attack_pending:
-                draw_enemy_choice_icons(self.enemy_avatar.base_x, self.enemy_avatar.base_y + 160, self.enemy_avatar.time)
-
-        self.vfx.draw_projectiles()
-        self.hud.draw()
-
-        px, py, pw, ph = self.pause_btn_rect
-        arcade.draw_rect_filled(arcade.XYWH(px, py, pw, ph), (36, 33, 46) if self.pause_btn_hovered else (22, 20, 28))
-        arcade.draw_rect_outline(arcade.XYWH(px, py, pw, ph), arcade.color.YELLOW if self.pause_btn_hovered else BORDER_GOLD, 1.5)
-        self.ui_text.draw("Пауза [ESC]", px, py, TEXT_PARCHMENT, 14, bold=True, anchor_x="center", anchor_y="center")
-
-        for w in self.hand_widgets:
-            if not w.hovered:
-                w.draw(can_afford=(self.hero.stamina >= w.cost))
-        for w in self.hand_widgets:
-            if w.hovered:
-                w.draw(can_afford=(self.hero.stamina >= w.cost))
-
-        if self.playing_widget:
-            self.playing_widget.draw(can_afford=True)
-        if self.enemy_playing_widget:
-            self.enemy_playing_widget.draw(can_afford=True)
-
-        self.vfx.draw_foreground()
-        self.hud.draw_tooltip()
-
-        if self.substate == "BOSS_VICTORY":
-            self.modals.draw_boss_victory_overlay()
-        if self.modals.is_open:
-            self.modals.draw_pile_modal()
-
-        self.pause_menu.draw()
-
-        # В конце on_draw():
-        if self.substate in ("FINAL_VICTORY", "GAME_OVER"):
-            is_win = (self.substate == "FINAL_VICTORY")
-            arcade.draw_rect_filled(arcade.XYWH(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, SCREEN_WIDTH, SCREEN_HEIGHT), (10, 9, 14, 225))
-            arcade.draw_rect_filled(arcade.XYWH(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, 780, 340), (18, 16, 24, 248))
-            arcade.draw_rect_outline(arcade.XYWH(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, 780, 340), BORDER_GOLD, 3)
-
-            title = "ВЛАДЫКА ТЬМЫ ПОВЕРЖЕН!" if is_win else "ВЫ ПАЛИ ВО ТЬМЕ..."
-            sub = f"Победа одержана за {getattr(self.run, 'total_turns', self.turn_count)} ходов (НГ+{getattr(self.run, 'ng_level', 0)})!" if is_win else "Тьма поглотила героя, но летопись сохранила ваш путь."
-            self.ui_text.draw(title, SCREEN_WIDTH / 2, 650, BORDER_GOLD, 32, bold=True, anchor_x="center")
-            self.ui_text.draw(sub, SCREEN_WIDTH / 2, 585, TEXT_PARCHMENT, 17, anchor_x="center")
-
-            if is_win:
-                cx, cy, cw, ch = self.ng_continue_btn
-                arcade.draw_rect_filled(arcade.XYWH(cx, cy, cw, ch), (38, 76, 52))
-                arcade.draw_rect_outline(arcade.XYWH(cx, cy, cw, ch), BORDER_GOLD, 2)
-                self.ui_text.draw(f"Продолжить (НГ+{getattr(self.run, 'ng_level', 0) + 1})", cx, cy, TEXT_PARCHMENT, 17, bold=True, anchor_x="center", anchor_y="center")
-
-            ex, ey, ew, eh = self.ng_exit_btn
-            arcade.draw_rect_filled(arcade.XYWH(ex, ey, ew, eh), (42, 48, 72))
-            arcade.draw_rect_outline(arcade.XYWH(ex, ey, ew, eh), BORDER_GOLD, 2)
-            self.ui_text.draw("В главное меню", ex, ey, TEXT_PARCHMENT, 17, bold=True, anchor_x="center", anchor_y="center")
-
-
-    @staticmethod
-    def _in_rect(x: float, y: float, rect: tuple[float, float, float, float]) -> bool:
-        rx, ry, rw, rh = rect
-        return rx - rw / 2 <= x <= rx + rw / 2 and ry - rh / 2 <= y <= ry + rh / 2
-
-    def on_mouse_motion(self, x: int, y: int, dx: int, dy: int):
-        self.mouse_x = x
-        self.mouse_y = y
-
-        if self.pause_menu.is_open:
-            self.pause_menu.on_mouse_motion(x, y)
+    def _watch(self, event: Event) -> None:
+        """Складывает показанные действия врага в «Прошлый ход»."""
+        if event.kind == "on_play" and event.source is self.enemy:
+            self.last_turn.append(Intent(event.card))
+        if not self.last_turn:
             return
+        latest = self.last_turn[-1]
+        if event.kind == "on_damage_taken" and event.is_attack and event.source is self.enemy:
+            latest.damage += event.amount
+        elif event.kind == "on_block_gained" and event.target is self.enemy and event.cause == f"card.{latest.card.id}":
+            latest.block += event.amount
+        elif event.kind == MISSED and event.source is self.enemy:
+            latest.missed = True
 
-        if self.substate in ("FINAL_VICTORY", "GAME_OVER"):
-            return
+    def handle(self, event: InputEvent) -> None:
+        if event.kind in (InputKind.MOVE, InputKind.DOWN):
+            self._pointer = event.pos
+        super().handle(event)
 
-        if self.modals.is_open or self.substate == "BOSS_VICTORY":
-            self.modals.on_mouse_motion(x, y)
+    def update(self, dt: float) -> None:
+        super().update(dt)
+        self.stage.animated = self.engine.settings.animations
+        self.stage.update(dt)
+        self._message_left = max(0.0, self._message_left - dt)
+        self.end_button.enabled = self.battle.is_active(self.hero) and not self.stage.busy
+        if self.stage.busy or self.modal:
             return
+        if self.battle.finished:
+            if self.next_button not in self.ui.widgets:
+                self.ui.widgets = [self.next_button]
+        elif self.battle.active_side == 1:
+            self._enemy_acts()
 
-        self.end_turn_hovered = self._in_rect(x, y, self.end_turn_btn)
-        self.deck_hovered = self._in_rect(x, y, self.deck_btn)
-        self.discard_hovered = self._in_rect(x, y, self.discard_btn)
-        self.pause_btn_hovered = self._in_rect(x, y, self.pause_btn_rect)
+    def draw_scene(self, surface: pygame.Surface) -> None:
+        self.stage.draw(surface)
+        location, run = self.data.locations[self._level.location], self.trip.run
+        title = tr("battle.place", chapter=self._level.chapter, number=self._level_number + 1, total=len(run.road), place=location.name)
+        hud.draw_place(surface, title, location.rule, location.bonus, _CENTER, 40)
+        draw_road(surface, run.road, self._level_number, (110, 118))
+        theme.draw_text(surface, tr("battle.gold", gold=run.gold), (206, 54), 26, theme.GOLD_BRIGHT)
+        if self.battle.finished:
+            if not self.stage.busy:
+                title = tr({0: "battle.victory", 1: "battle.defeat"}.get(self.battle.winner, "battle.draw"))
+                theme.draw_text(surface, title, (_CENTER, 420), 92, theme.GOLD_BRIGHT, theme.TITLE, "center")
+            return
+        hud.draw_intents(surface, _INTENTS, self.intents, self.last_turn)
+        hud.draw_stamina(surface, self.hero)
+        if self._message_left:
+            theme.draw_text(surface, self._message, (_CENTER, 640), 34, theme.EMBER, align="center")
 
-        for w in self.hand_widgets:
-            w.hovered = (self.substate == "FIGHT" and not self.playing_widget and not self.enemy_attack_pending and w.contains_point(x, y))
-
-    def on_mouse_press(self, x: int, y: int, button: int, modifiers: int):
-        if button != arcade.MOUSE_BUTTON_LEFT:
+    def draw(self, surface: pygame.Surface) -> None:
+        super().draw(surface)
+        if self.modal:
             return
-
-        if self.substate in ("FINAL_VICTORY", "GAME_OVER"):
-            if self.substate == "FINAL_VICTORY" and self._in_rect(x, y, self.ng_continue_btn):
-                self.run.start_new_game_plus()
-                self.window.show_view(BattleView(self.run))
-                return
-            if self._in_rect(x, y, self.ng_exit_btn):
-                from views.menu.menu_view import MenuView
-                self.window.show_view(MenuView())
-            return
-
-        if self.pause_menu.handle_click(x, y):
-            return
-        if self.modals.handle_click(x, y):
-            return
-        if self._in_rect(x, y, self.pause_btn_rect):
-            self.pause_menu.open()
-            return
-        if self._in_rect(x, y, self.deck_btn):
-            bus.emit("ui_click")
-            self.modals.open_pile("Колода добора", self.hero.draw_pile)
-            return
-        if self._in_rect(x, y, self.discard_btn):
-            bus.emit("ui_click")
-            self.modals.open_pile("Стопка сброса", self.hero.discard_pile)
-            return
-        if self._in_rect(x, y, self.end_turn_btn):
-            bus.emit("ui_click")
-            self._end_player_turn()
-            return
-
-        if self.substate == "FIGHT" and not self.playing_widget and not self.enemy_attack_pending:
-            for w in reversed(self.hand_widgets):
-                if w.contains_point(x, y):
-                    self._start_play_card(w)
-                    return
-
-    def on_mouse_scroll(self, x: int, y: int, _scroll_x: int, scroll_y: int):
-        self.modals.on_mouse_scroll(scroll_y)
-
-    def on_key_press(self, key: int, modifiers: int):
-        if key == arcade.key.ESCAPE:
-            if self.modals.is_open:
-                self.modals.close()
-            else:
-                self.pause_menu.handle_escape()
-            return
-        if self.pause_menu.is_open or self.modals.is_open:
-            return
-        if key in (arcade.key.SPACE, arcade.key.ENTER):
-            self._end_player_turn()
+        draw_raised(surface, self.ui.widgets)
+        for area, key in self.stage.chips:
+            if area.collidepoint(self._pointer):
+                hud.draw_hint(surface, area, hud.about(key, self.data))

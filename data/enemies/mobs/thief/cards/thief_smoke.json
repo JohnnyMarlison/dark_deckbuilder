@@ -1,0 +1,24 @@
+{
+  "id": "thief_smoke",
+  "name": "Дымовая завеса",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "thief"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "dodge",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

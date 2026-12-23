@@ -1,0 +1,35 @@
+{
+  "id": "elementalist_earthquake",
+  "name": "Землетрясение",
+  "type": "spell",
+  "cost": 2,
+  "pools": [
+    "elementalist"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "lose_block",
+          "target": {
+            "selector": "all_enemies"
+          },
+          "amount": 6
+        },
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "all_enemies"
+          },
+          "amount": 8,
+          "damage_type": "physical"
+        },
+        {
+          "type": "charge_orb",
+          "element": "earth"
+        }
+      ]
+    }
+  ]
+}

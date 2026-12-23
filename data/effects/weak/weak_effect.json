@@ -1,0 +1,12 @@
+{
+  "id": "weak",
+  "polarity": "negative",
+  "count": "turns",
+  "expires": "by_one",
+  "modifiers": [
+    {
+      "what": "stamina",
+      "percent": -50
+    }
+  ]
+}

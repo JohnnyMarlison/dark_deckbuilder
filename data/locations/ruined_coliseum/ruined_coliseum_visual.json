@@ -1,0 +1,18 @@
+{
+  "sky": ["#2c1f2a", "#c0704a"],
+  "ground": ["#a07c54", "#2e2219"],
+  "layers": [
+    {"kind": "light", "color": "#ffb070", "x": 1240, "y": 330, "radius": 620, "strength": 0.42},
+    {"kind": "arcade", "color": "#7d6350", "tiers": 3, "height": 136, "sag": 84, "sky": "#1d1418"},
+    {"kind": "wall", "color": "#6d5644", "top": 570, "base": 658, "brick": [120, 44]},
+    {"kind": "pillar", "color": "#a08a70", "x": [250, 450, 1450, 1670], "width": 74, "base": 668, "top": 250, "cut": [330, 150, 196, 370]},
+    {"kind": "rubble", "color": "#8f7a62", "spots": [[350, 704, 300], [1560, 706, 330], [1130, 668, 130]]},
+    {"kind": "drift", "color": "#b08b60", "spots": [[820, 676, 420], [1290, 700, 320], [90, 760, 380]]},
+    {"kind": "spears", "color": "#5a4433", "spots": [[690, 700], [1240, 694], [1820, 770]], "height": 150},
+    {"kind": "bones", "color": "#b0a48c", "spots": [[1690, 812, 130]]}
+  ],
+  "ambient": [
+    {"kind": "motes", "color": "#ffd9a0", "count": 44, "area": [-100, 420, 1800, 980], "speed": [46, -5], "size": [3, 6], "life": [6, 12], "sway": 24, "strength": 170},
+    {"kind": "fog", "color": "#d09a68", "top": 620, "height": 240, "strength": 40, "speed": 20}
+  ]
+}

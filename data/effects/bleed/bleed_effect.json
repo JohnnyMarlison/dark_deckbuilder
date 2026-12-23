@@ -1,0 +1,36 @@
+{
+  "id": "bleed",
+  "polarity": "negative",
+  "tags": [
+    "physical",
+    "dot"
+  ],
+  "count": "stacks",
+  "max_stacks": 10,
+  "expires": "by_one",
+  "on_apply": [
+    {
+      "type": "deal_damage",
+      "target": {
+        "selector": "self"
+      },
+      "amount": "1% max_hp * stacks",
+      "damage_type": "physical",
+      "ignore_block": true
+    }
+  ],
+  "tick": {
+    "trigger": "on_turn_end",
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": {
+          "selector": "self"
+        },
+        "amount": "1% max_hp * stacks",
+        "damage_type": "physical",
+        "ignore_block": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "knight_will",
+  "name": "Вытягивание воли",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "dark_knight"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 6,
+          "damage_type": "ethereal"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "vulnerable",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

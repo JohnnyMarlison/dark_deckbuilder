@@ -1,0 +1,10 @@
+{
+  "id": "zombie",
+  "name": "Чумной зомби",
+  "tags": [
+    "undead"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 64,
+  "stamina": 3
+}

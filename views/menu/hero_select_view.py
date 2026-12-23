@@ -1,117 +1,124 @@
-import arcade
-from config import SCREEN_WIDTH, SCREEN_HEIGHT, BG_DARK, PANEL_DARK, BORDER_GOLD, TEXT_PARCHMENT, TEXT_MUTED
-from core.hero import load_hero_templates
-from core.run_state import RunState
-from visuals.sprites.avatar import CharacterAvatar
+"""Выбор героя перед походом."""
+
+from __future__ import annotations
+
+from functools import lru_cache, partial
+
+import pygame
+
+from core.data_loader.game_data import GameData
+from core.locale import listed, tr
+from core.modes.arcade_run import starting_deck
+from engine import theme
+from engine.anchors import SCREEN_RECT
+from engine.app import Engine
+from engine.ui_widgets import Button
+from views.base_view import View
+from views.campaign import Campaign
+from views.cards_view import CardsView
+from visuals.atmosphere import glow
+from visuals.sprites.puppet import Puppet
+
+_TOP, _HEIGHT, _GAP = 132, 500, 24
+_PANEL = pygame.Rect(72, 660, 1776, 384)
 
 
-class HeroSelectView(arcade.View):
-    def __init__(self):
-        super().__init__()
-        self.templates = load_hero_templates()
-        self.back_btn = (150, SCREEN_HEIGHT - 65, 200, 50)
-        self.hero_cards = []
-        self.hovered_hero: dict | None = None
+class HeroTile(Button):
+    """Герой под лучом света. Луч горит у выбранного."""
 
-        start_x = 345
-        gap = 410
-        for i, (name, info) in enumerate(self.templates.items()):
-            bx = start_x + i * gap
-            self.hero_cards.append({
-                "name": name,
-                "info": info,
-                "x": bx,
-                "y": 710,
-                "w": 330,
-                "h": 310,
-                "avatar": CharacterAvatar(name, bx, 380, scale=1.5),
-            })
+    def __init__(self, rect, name: str, style: str, puppet: Puppet, on_click):
+        super().__init__(rect, name, on_click)
+        self.style, self.puppet = style, puppet
+        self.chosen = False
 
-    def on_show_view(self):
-        arcade.set_background_color(BG_DARK)
+    def update(self, dt: float) -> None:
+        if self.chosen and self.animations:
+            self.puppet.update(dt)
 
-    def on_update(self, delta_time: float):
-        for item in self.hero_cards:
-            item["avatar"].update(delta_time)
+    def draw(self, surface, origin=(0, 0)):
+        rect = self.rect.move(origin)
+        lit = self.hovered or self.focused
+        border = theme.GOLD_BRIGHT if self.chosen else theme.GOLD if lit else theme.GOLD_DARK
+        surface.blit(theme.plate(rect.size, theme.SLATE_LIGHT if self.chosen else theme.SLATE, theme.OBSIDIAN, border, 16), rect)
+        ground = rect.centerx - 6, rect.bottom - 96
+        if self.chosen or lit:
+            beam = _beam((rect.width - 60, rect.height - 100))
+            beam.set_alpha(255 if self.chosen else 110)
+            surface.blit(beam, beam.get_rect(midbottom=(rect.centerx, ground[1] + 24)))
+        self.puppet.draw(surface, ground)
+        ink = theme.GOLD_BRIGHT if self.chosen or lit else theme.PARCHMENT
+        theme.draw_text(surface, self.label, (rect.centerx, rect.bottom - 54), 38, ink, theme.TITLE, "center")
+        theme.draw_text(surface, self.style, (rect.centerx, rect.bottom - 22), 21, theme.ASH, align="center")
+        self._draw_focus(surface, rect)
 
-    def on_draw(self):
-        self.clear()
-        bx, by, bw, bh = self.back_btn
-        arcade.draw_rect_filled(arcade.XYWH(bx, by, bw, bh), PANEL_DARK)
-        arcade.draw_rect_outline(arcade.XYWH(bx, by, bw, bh), BORDER_GOLD, 2)
-        arcade.draw_text("← В меню", bx, by, TEXT_PARCHMENT, 17, bold=True, anchor_x="center", anchor_y="center")
 
-        arcade.draw_text("ВЫБЕРИТЕ ИЗБРАННОГО", SCREEN_WIDTH / 2, SCREEN_HEIGHT - 85, BORDER_GOLD, 36, bold=True, anchor_x="center")
+@lru_cache(maxsize=2)
+def _beam(size: tuple[int, int]) -> pygame.Surface:
+    """Луч сверху и пятно света на полу."""
+    image = theme.vertical_gradient(size, (*theme.GOLD_BRIGHT, 10), (*theme.GOLD_BRIGHT, 96))
+    mask = pygame.Surface(size, pygame.SRCALPHA)
+    width, height = size
+    for step in range(12):  # края луча мягкие
+        inset = step * 5
+        shape = [(width * 0.34 + inset, 0), (width * 0.66 - inset, 0), (width - inset, height), (inset, height)]
+        pygame.draw.polygon(mask, (255, 255, 255, 20 * (step + 1)), shape)
+    image.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+    spot = pygame.transform.scale(glow(100, theme.GOLD_BRIGHT), (width, 90))
+    spot.set_alpha(120)
+    image.blit(spot, (0, height - 68))
+    return image
 
-        for item in self.hero_cards:
-            info = item["info"]
-            is_hovered = (self.hovered_hero == item)
-            border_col = arcade.color.YELLOW if is_hovered else BORDER_GOLD
-            border_w = 4 if is_hovered else 2
 
-            arcade.draw_rect_filled(arcade.XYWH(item["x"], item["y"], item["w"], item["h"]), PANEL_DARK)
-            arcade.draw_rect_outline(arcade.XYWH(item["x"], item["y"], item["w"], item["h"]), border_col, border_w)
+class HeroSelectView(View):
+    def __init__(self, engine: Engine, data: GameData):
+        super().__init__(engine)
+        self.data = data
+        self.heroes = data.campaign["heroes"]
+        width = (_PANEL.width - _GAP * (len(self.heroes) - 1)) // len(self.heroes)
+        self.tiles = {}
+        for index, hero in enumerate(self.heroes):
+            stats = data.creatures[hero]
+            rect = _PANEL.x + index * (width + _GAP), _TOP, width, _HEIGHT
+            puppet = Puppet(hero, data.skeletons[stats.skeleton], 1.84)
+            self.tiles[hero] = HeroTile(rect, stats.name, tr(f"hero.{hero}.style"), puppet, partial(self._choose, hero))
+        side = _PANEL.right - 372
+        self.ui.widgets = [
+            *self.tiles.values(),
+            Button((side, _PANEL.y + 42, 330, 84), tr("hero_select.start"), self._start, primary=True),
+            Button((side, _PANEL.y + 146, 330, 68), tr("hero_select.cards"), self._show_cards),
+            Button((side, _PANEL.y + 234, 330, 68), tr("hero_select.back"), self.on_back),
+        ]
+        self._choose(self.heroes[0])
 
-            arcade.draw_text(item["name"], item["x"], item["y"] + 115, TEXT_PARCHMENT, 24, bold=True, anchor_x="center")
-            arcade.draw_text(f"HP: {info['hp']}  |  Стамина: {info['stamina']}", item["x"], item["y"] + 70, (115, 185, 130), 16, anchor_x="center")
-            arcade.draw_text(f"Сложность: {info.get('difficulty', 'Средняя')}", item["x"], item["y"] + 30, BORDER_GOLD, 14, anchor_x="center")
-            arcade.draw_text(f"Стиль: {info.get('style', '')}", item["x"], item["y"] - 20, TEXT_MUTED, 14, width=item["w"] - 32, align="center", anchor_x="center", anchor_y="center", multiline=True)
-            arcade.draw_text(f"Карт в колоде: {len(info['deck'])}", item["x"], item["y"] - 115, TEXT_PARCHMENT, 14, anchor_x="center")
-            item["avatar"].draw()
+    def _choose(self, hero: str) -> None:
+        self.hero = hero
+        for key, tile in self.tiles.items():
+            tile.chosen = key == hero
 
-        # Нижняя панель подробного досье при наведении на героя
-        arcade.draw_rect_filled(arcade.XYWH(SCREEN_WIDTH / 2, 125, 1560, 175), (20, 18, 26, 240))
-        arcade.draw_rect_outline(arcade.XYWH(SCREEN_WIDTH / 2, 125, 1560, 175), BORDER_GOLD, 2)
+    def _start(self) -> None:
+        Campaign.begin(self.engine, self.data, self.hero).show()
 
-        if self.hovered_hero:
-            hname = self.hovered_hero["name"]
-            hinfo = self.hovered_hero["info"]
-            arcade.draw_text(
-                f"{hname.upper()}  •  Главная механика: {hinfo.get('mechanic', '')}",
-                220, 175, BORDER_GOLD, 19, bold=True, anchor_x="left"
-            )
-            arcade.draw_text(
-                f"Сложность освоения: {hinfo.get('difficulty', '')}   |   Стиль игры: {hinfo.get('style', '')}",
-                220, 140, (115, 185, 130), 16, anchor_x="left"
-            )
-            arcade.draw_text(
-                hinfo.get("desc", ""),
-                220, 88, TEXT_PARCHMENT, 16, width=1480, anchor_x="left", anchor_y="center", multiline=True
-            )
-        else:
-            arcade.draw_text(
-                "Наведите курсор на любого героя, чтобы изучить его стиль игры, механику и сложность освоения",
-                SCREEN_WIDTH / 2, 125, TEXT_MUTED, 18, anchor_x="center", anchor_y="center"
-            )
+    def _show_cards(self) -> None:
+        name = self.data.creatures[self.hero].name
+        self.engine.push_view(CardsView(self.engine, self.data.library, name, starting_deck(self.data, self.hero)))
 
-    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float):
-        found = None
-        for item in self.hero_cards:
-            in_card = item["x"] - item["w"] / 2 <= x <= item["x"] + item["w"] / 2 and item["y"] - item["h"] / 2 <= y <= item["y"] + item["h"] / 2
-            in_avatar = abs(x - item["avatar"].base_x) <= 75 and abs(y - item["avatar"].base_y) <= 95
-            if in_card or in_avatar:
-                found = item
-                item["avatar"].state = "thinking"
-            else:
-                item["avatar"].state = "idle"
-        self.hovered_hero = found
+    def draw_scene(self, surface: pygame.Surface) -> None:
+        surface.blit(_background(), (0, 0))
+        theme.draw_text(surface, tr("hero_select.title"), (SCREEN_RECT.centerx, 72), 64, theme.GOLD_BRIGHT, theme.TITLE, "center")
+        surface.blit(theme.plate(_PANEL.size, theme.SLATE, theme.OBSIDIAN, theme.GOLD_DARK, 16), _PANEL)
+        stats, x, y = self.data.creatures[self.hero], _PANEL.x + 40, _PANEL.y + 52
+        name = theme.draw_text(surface, stats.name, (x, y), 48, theme.GOLD_BRIGHT, theme.TITLE)
+        facts = tr("hero_select.stats", hp=stats.max_hp, block=stats.block, stamina=stats.stamina, gold=stats.gold)
+        theme.draw_text(surface, facts, (name.right + 32, y + 4), 28, theme.PARCHMENT)
+        theme.draw_text(surface, tr(f"hero.{self.hero}.about"), (x, y + 52), 28, theme.ASH)
+        y += 92
+        for line in listed(f"hero.{self.hero}.innate"):
+            theme.draw_centered(surface, theme.rhombus(14, theme.GOLD_BRIGHT), (x + 8, y + 16))
+            image = theme.text(line, 26, theme.PARCHMENT, theme.BODY, 1270, False)
+            surface.blit(image, (x + 28, y))
+            y += image.get_height() + 10
 
-    def _go_back(self):
-        from views.menu.menu_view import MenuView
-        self.window.show_view(MenuView())
 
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int):
-        if button != arcade.MOUSE_BUTTON_LEFT:
-            return
-        bx, by, bw, bh = self.back_btn
-        if bx - bw / 2 <= x <= bx + bw / 2 and by - bh / 2 <= y <= by + bh / 2:
-            self._go_back()
-            return
-
-        if self.hovered_hero:
-            from views.battle.battle_view import BattleView
-            self.window.show_view(BattleView(RunState(self.hovered_hero["name"])))
-
-    def on_key_press(self, key, modifiers):
-        if key == arcade.key.ESCAPE:
-            self._go_back()
+@lru_cache(maxsize=1)
+def _background() -> pygame.Surface:
+    return theme.vertical_gradient(SCREEN_RECT.size, theme.OBSIDIAN, theme.SLATE_LIGHT)

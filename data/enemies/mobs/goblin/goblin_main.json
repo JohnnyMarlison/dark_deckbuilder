@@ -1,0 +1,10 @@
+{
+  "id": "goblin",
+  "name": "Гоблин",
+  "tags": [
+    "goblin"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 45,
+  "stamina": 3
+}

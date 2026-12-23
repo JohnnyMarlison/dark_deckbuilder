@@ -1,0 +1,21 @@
+{
+  "sky": ["#101b1f", "#55706a"],
+  "ground": ["#26332c", "#0a0f0d"],
+  "layers": [
+    {"kind": "moon", "color": "#c2d2c0", "x": 1310, "y": 190, "radius": 54},
+    {"kind": "treeline", "color": "#3d534e", "base": 640, "height": 330, "count": 46},
+    {"kind": "tree", "color": "#2c3d39", "x": [90, 330, 620, 860, 1080, 1330, 1560, 1790], "base": 640, "height": 430, "width": 20},
+    {"kind": "light", "color": "#7fa394", "x": 960, "y": 560, "radius": 560, "strength": 0.28},
+    {"kind": "tree", "color": "#131c1a", "x": [215, 1700], "base": 662, "height": 620, "width": 54},
+    {"kind": "web", "color": "#6f8580", "x": 1602, "y": 338, "size": 108, "start": 20, "sweep": 130},
+    {"kind": "web", "color": "#6f8580", "x": 318, "y": 300, "size": 84, "start": 30, "sweep": 130},
+    {"kind": "grass", "color": "#1f2f26", "count": 900, "bottom": 690, "height": 34},
+    {"kind": "puddle", "color": "#3c5550", "spots": [[640, 868, 420], [1370, 930, 520], [1010, 712, 220]]},
+    {"kind": "grass", "color": "#17231c", "top": 880, "bottom": 1080, "count": 500, "height": 48}
+  ],
+  "ambient": [
+    {"kind": "fog", "color": "#9db4aa", "top": 520, "height": 260, "strength": 80, "speed": 11},
+    {"kind": "fog", "color": "#8aa198", "top": 690, "height": 280, "strength": 70, "speed": -17},
+    {"kind": "motes", "color": "#c8f08c", "count": 22, "area": [100, 460, 1820, 900], "speed": [9, -6], "size": [6, 12], "life": [4, 8], "sway": 34}
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "obsidian_citadel",
+  "tier": 1,
+  "effects": [
+    {
+      "trigger": "on_turn_end",
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "all",
+            "filter": {
+              "stat": "target.block",
+              "op": "==",
+              "value": 0
+            }
+          },
+          "status": "burning",
+          "stacks": 2
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "tags": [
+        "demon",
+        "fire"
+      ],
+      "heals_from": [
+        "burning"
+      ]
+    }
+  ]
+}

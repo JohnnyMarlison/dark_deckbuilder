@@ -1,0 +1,23 @@
+{
+  "id": "king_guard",
+  "name": "Стена щитов",
+  "type": "defense",
+  "cost": 1,
+  "pools": [
+    "goblin_king"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 10
+        }
+      ]
+    }
+  ]
+}

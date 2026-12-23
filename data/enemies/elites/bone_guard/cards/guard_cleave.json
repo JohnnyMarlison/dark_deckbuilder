@@ -1,0 +1,31 @@
+{
+  "id": "guard_cleave",
+  "name": "Раскол щита",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "bone_guard"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "lose_block",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 8
+        },
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 5,
+          "damage_type": "physical"
+        }
+      ]
+    }
+  ]
+}

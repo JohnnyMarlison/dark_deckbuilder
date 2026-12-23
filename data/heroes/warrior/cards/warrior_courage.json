@@ -1,0 +1,34 @@
+{
+  "id": "warrior_courage",
+  "name": "Отважная атака",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 15,
+          "damage_type": "physical",
+          "pierce": true
+        },
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 3,
+          "damage_type": "physical",
+          "pierce": true
+        }
+      ]
+    }
+  ]
+}

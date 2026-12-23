@@ -1,0 +1,67 @@
+{
+  "id": "ice_crown",
+  "tier": 1,
+  "effects": [
+    {
+      "trigger": "on_round_start",
+      "condition": {
+        "round": "multiple_of 2"
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "all"
+          },
+          "status": "chill",
+          "stacks": 1
+        }
+      ]
+    },
+    {
+      "trigger": "on_damage_dealt",
+      "condition": {
+        "all": [
+          {
+            "stat": "event.blocked",
+            "op": ">",
+            "value": 0
+          },
+          {
+            "any": [
+              {
+                "has_tag": "frost",
+                "on": "self"
+              },
+              {
+                "has_tag": "elemental",
+                "on": "self"
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "fragile",
+          "stacks": 1
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "tags": [
+        "frost",
+        "elemental"
+      ],
+      "immune": [
+        "chill"
+      ]
+    }
+  ]
+}

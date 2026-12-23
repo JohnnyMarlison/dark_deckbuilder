@@ -1,0 +1,58 @@
+{
+  "id": "elementalist_pillar",
+  "name": "Огненный столб",
+  "type": "spell",
+  "cost": 2,
+  "pools": [
+    "elementalist"
+  ],
+  "description": "Наносит 11 урона огнём. Если в Призме уже 2 сферы Огня — 16 урона сквозь защиту. Заряжает сферу Огня.",
+  "effects": [
+    {
+      "trigger": "on_play",
+      "condition": {
+        "not": {
+          "orbs": "fire",
+          "count": ">= 2"
+        }
+      },
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 11,
+          "damage_type": "fire"
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "condition": {
+        "orbs": "fire",
+        "count": ">= 2"
+      },
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 16,
+          "damage_type": "fire",
+          "pierce": true
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "charge_orb",
+          "element": "fire"
+        }
+      ]
+    }
+  ]
+}

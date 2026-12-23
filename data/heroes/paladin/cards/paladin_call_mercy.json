@@ -1,0 +1,31 @@
+{
+  "id": "paladin_call_mercy",
+  "name": "Свет Благодати",
+  "type": "heal",
+  "cost": 1,
+  "pools": [
+    "paladin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "swap_stance",
+          "stance_id": "mercy"
+        },
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 4
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

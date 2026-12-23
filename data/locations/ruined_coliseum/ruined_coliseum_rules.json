@@ -1,0 +1,63 @@
+{
+  "id": "ruined_coliseum",
+  "tier": 2,
+  "effects": [
+    {
+      "trigger": "on_card_played_by_owner",
+      "condition": {
+        "cards_played_this_turn": "multiple_of 3"
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "vulnerable",
+          "stacks": 1
+        }
+      ]
+    },
+    {
+      "trigger": "on_card_played_by_owner",
+      "condition": {
+        "all": [
+          {
+            "is_attack": true
+          },
+          {
+            "any": [
+              {
+                "has_tag": "gladiator",
+                "on": "self"
+              },
+              {
+                "has_tag": "warrior",
+                "on": "self"
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "rage",
+          "stacks": 1
+        }
+      ]
+    }
+  ],
+  "modifiers": [
+    {
+      "what": "card_cost",
+      "amount": -1,
+      "condition": {
+        "cards_played_this_turn": "multiple_of 3"
+      }
+    }
+  ]
+}

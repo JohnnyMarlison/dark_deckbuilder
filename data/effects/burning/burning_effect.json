@@ -1,0 +1,31 @@
+{
+  "id": "burning",
+  "polarity": "negative",
+  "tags": [
+    "fire",
+    "dot"
+  ],
+  "count": "stacks",
+  "max_stacks": 5,
+  "expires": "by_one",
+  "on_apply": [
+    {
+      "type": "deal_damage",
+      "target": {
+        "selector": "self"
+      },
+      "amount": "2% max_hp * stacks",
+      "damage_type": "fire",
+      "ignore_block": true
+    }
+  ],
+  "tick": {
+    "trigger": "on_turn_end",
+    "actions": [
+      {
+        "type": "exhaust_card",
+        "selector": "random_card_in_hand"
+      }
+    ]
+  }
+}

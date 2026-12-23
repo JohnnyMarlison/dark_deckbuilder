@@ -1,0 +1,35 @@
+{
+  "id": "elementalist_tornado",
+  "name": "Смерч",
+  "type": "spell",
+  "cost": 2,
+  "pools": [
+    "elementalist"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 4,
+          "damage_type": "physical",
+          "times": 2
+        },
+        {
+          "type": "reduce_cost",
+          "amount": 1,
+          "scope": "random_in_hand",
+          "until": "end_of_turn"
+        },
+        {
+          "type": "charge_orb",
+          "element": "air"
+        }
+      ]
+    }
+  ]
+}

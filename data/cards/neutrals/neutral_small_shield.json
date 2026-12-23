@@ -1,0 +1,23 @@
+{
+  "id": "neutral_small_shield",
+  "name": "Маленькое зелье защиты",
+  "type": "defense",
+  "cost": 0,
+  "pools": [
+    "neutrals"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 2
+        }
+      ]
+    }
+  ]
+}

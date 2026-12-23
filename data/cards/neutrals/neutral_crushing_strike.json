@@ -1,0 +1,24 @@
+{
+  "id": "neutral_crushing_strike",
+  "name": "Сокрушительный удар",
+  "type": "attack",
+  "cost": 3,
+  "pools": [
+    "neutrals"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 13,
+          "damage_type": "physical"
+        }
+      ]
+    }
+  ]
+}

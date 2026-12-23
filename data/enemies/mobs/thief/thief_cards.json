@@ -1,0 +1,11 @@
+{
+  "copies": {
+    "thief_lunge": 3,
+    "thief_cut": 3,
+    "thief_steal": 2,
+    "thief_smoke": 2
+  },
+  "ai": {
+    "type": "chaotic"
+  }
+}

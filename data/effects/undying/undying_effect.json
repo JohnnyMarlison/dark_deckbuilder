@@ -1,0 +1,23 @@
+{
+  "id": "undying",
+  "polarity": "positive",
+  "count": "stacks",
+  "max_stacks": 1,
+  "effects": [
+    {
+      "trigger": "on_lethal",
+      "actions": [
+        {
+          "type": "survive"
+        },
+        {
+          "type": "remove_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "undying"
+        }
+      ]
+    }
+  ]
+}

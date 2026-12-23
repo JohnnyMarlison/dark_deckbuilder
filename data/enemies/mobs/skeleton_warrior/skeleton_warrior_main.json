@@ -1,0 +1,11 @@
+{
+  "id": "skeleton_warrior",
+  "name": "Скелет-воин",
+  "tags": [
+    "undead",
+    "warrior"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 52,
+  "stamina": 3
+}

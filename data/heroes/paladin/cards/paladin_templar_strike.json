@@ -1,0 +1,70 @@
+{
+  "id": "paladin_templar_strike",
+  "name": "Удар храмовника",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "paladin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 7,
+          "damage_type": "physical"
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "condition": {
+        "active_stance": "steadfast"
+      },
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "condition": {
+        "active_stance": "retribution"
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "vulnerable",
+          "stacks": 2
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "condition": {
+        "active_stance": "mercy"
+      },
+      "actions": [
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 3
+        }
+      ]
+    }
+  ]
+}

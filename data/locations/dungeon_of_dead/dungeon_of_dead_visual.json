@@ -1,0 +1,20 @@
+{
+  "sky": ["#0b101d", "#1c2840"],
+  "ground": ["#263350", "#080b14"],
+  "layers": [
+    {"kind": "wall", "color": "#26324a", "brick": [112, 46], "contrast": 0.15},
+    {"kind": "vault", "color": "#34425f", "x": [240, 720, 1200, 1680], "width": 440, "height": 600},
+    {"kind": "light", "color": "#3fc8b0", "x": 960, "y": 520, "radius": 520, "strength": 0.17},
+    {"kind": "pillar", "color": "#3b4a69", "x": [0, 480, 960, 1440, 1920], "width": 72, "base": 654},
+    {"kind": "runes", "color": "#58f0d0", "spots": [[480, 250], [480, 330], [1440, 250], [1440, 330], [960, 210], [960, 290], [960, 370]], "size": 42},
+    {"kind": "tiles", "color": "#172036"},
+    {"kind": "sarcophagus", "color": "#46526c", "x": 1720, "y": 756, "width": 290, "ajar": 0.24},
+    {"kind": "bones", "color": "#9aa098", "spots": [[240, 700, 260], [1200, 676, 190], [720, 672, 150], [1560, 810, 130]]},
+    {"kind": "candles", "color": "#4ee6c4", "spots": [[400, 706], [1070, 690], [1500, 724], [96, 760]], "wax": "#8d949c"}
+  ],
+  "ambient": [
+    {"kind": "fog", "color": "#4f8f9a", "top": 560, "height": 280, "strength": 62, "speed": 10},
+    {"kind": "fog", "color": "#3a5f80", "top": 720, "height": 300, "strength": 70, "speed": -15},
+    {"kind": "motes", "color": "#7affdc", "count": 18, "area": [150, 520, 1770, 860], "speed": [5, -18], "size": [6, 12], "life": [5, 9], "sway": 30, "strength": 190}
+  ]
+}

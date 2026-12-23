@@ -1,0 +1,14 @@
+{
+  "id": "focus",
+  "polarity": "positive",
+  "max_stacks": 1,
+  "expires": "at_once",
+  "on_apply": [
+    {
+      "type": "reduce_cost",
+      "amount": 1,
+      "scope": "next_card",
+      "until": "end_of_turn"
+    }
+  ]
+}

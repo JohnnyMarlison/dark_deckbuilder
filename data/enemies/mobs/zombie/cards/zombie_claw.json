@@ -1,0 +1,24 @@
+{
+  "id": "zombie_claw",
+  "name": "Рваные когти",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "zombie"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 6,
+          "damage_type": "physical"
+        }
+      ]
+    }
+  ]
+}

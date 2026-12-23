@@ -1,0 +1,19 @@
+{
+  "id": "rage",
+  "polarity": "positive",
+  "count": "stacks",
+  "max_stacks": 3,
+  "expires": "turn_end",
+  "modifiers": [
+    {
+      "what": "damage_dealt",
+      "percent": 25,
+      "per_stack": true,
+      "condition": {
+        "stat": "target.block",
+        "op": "==",
+        "value": 0
+      }
+    }
+  ]
+}

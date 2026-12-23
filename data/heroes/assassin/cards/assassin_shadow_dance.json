@@ -1,0 +1,29 @@
+{
+  "id": "assassin_shadow_dance",
+  "name": "Теневой танец клинков",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "assassin"
+  ],
+  "description": "Наносит по 4 урона за каждую карту, сыгранную в этом ходу, считая эту.",
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 0,
+          "damage_type": "physical",
+          "bonus": {
+            "stat": "cards_played_this_turn",
+            "mult": 4
+          }
+        }
+      ]
+    }
+  ]
+}

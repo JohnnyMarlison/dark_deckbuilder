@@ -1,0 +1,68 @@
+name: Сборка для Windows
+
+# Каждый push с кодом проверяется и собирается. Архив попадает в builds/, только если
+# в сообщении коммита есть [build] или сборка запущена кнопкой: лишние архивы раздувают историю.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "**.py"
+      - "**.spec"
+      - "data/**"
+      - "assets/**"
+      - "installer/**"
+      - "requirements*.txt"
+      - ".github/workflows/windows-build.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest pillow pyinstaller
+      - name: Тесты
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -q 2>&1 | tee step.log
+      - name: Сборка
+        shell: bash
+        run: |
+          set -o pipefail
+          python installer/build.py 2>&1 | tee step.log
+      - name: Проверка архива
+        shell: bash
+        run: |
+          set -o pipefail
+          python installer/check_build.py shots 2>&1 | tee step.log
+      - name: Конец журнала при ошибке
+        if: failure()
+        shell: bash
+        run: |
+          tail -c 3500 step.log | python -c "import sys; print('::error::' + sys.stdin.read().replace('%','%25').replace('\r','').replace('\n','%0A'))"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: windows
+          path: |
+            builds/*-windows.zip
+            shots/*.png
+      - name: Архив в папку builds
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add builds
+          git commit -m "Архив сборки для Windows"
+          git pull --rebase
+          git push

@@ -1,0 +1,22 @@
+{
+  "sky": ["#343a46", "#a3a8ae"],
+  "ground": ["#4a4b4e", "#141417"],
+  "layers": [
+    {"kind": "light", "color": "#aab0b8", "x": 960, "y": 330, "radius": 700, "strength": 0.3},
+    {"kind": "ridge", "color": "#59616e", "base": 470, "height": 150},
+    {"kind": "wall", "color": "#4d525c", "top": 210, "brick": [92, 38], "battlements": true, "breaches": [[470, 330, 104], [1490, 420, 120], [1650, 300, 64]]},
+    {"kind": "pillar", "color": "#6d7179", "x": [170, 1790], "width": 150, "base": 652, "top": 130},
+    {"kind": "gate", "color": "#6b6f78", "x": 960, "width": 290, "height": 350},
+    {"kind": "banner", "color": "#3c4660", "x": 720, "height": 360, "width": 84, "drop": 190},
+    {"kind": "tiles", "color": "#3a3b3f"},
+    {"kind": "rubble", "color": "#6d7077", "spots": [[450, 690, 330], [1500, 700, 390], [1180, 664, 150]]},
+    {"kind": "cart", "color": "#5c4430", "x": 1690, "y": 770, "size": 1.25},
+    {"kind": "barrel", "color": "#5c4430", "spots": [[250, 742, 84]]},
+    {"kind": "spears", "color": "#4e4038", "spots": [[330, 762], [1330, 720]], "height": 140},
+    {"kind": "grass", "color": "#4a5140", "top": 655, "bottom": 720, "count": 300, "height": 24}
+  ],
+  "ambient": [
+    {"kind": "fog", "color": "#a4a9b2", "top": 560, "height": 260, "strength": 54, "speed": 12},
+    {"kind": "motes", "color": "#c9ced6", "count": 34, "area": [-200, 0, 1900, 700], "speed": [60, 26], "size": [3, 5], "life": [6, 12], "sway": 20, "strength": 130}
+  ]
+}

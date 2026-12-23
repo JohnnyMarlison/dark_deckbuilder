@@ -1,0 +1,38 @@
+{
+  "id": "warrior_fury",
+  "name": "Воинская ярость",
+  "type": "attack",
+  "cost": 3,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 15,
+          "damage_type": "physical"
+        },
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 8
+        },
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 8
+        }
+      ]
+    }
+  ]
+}

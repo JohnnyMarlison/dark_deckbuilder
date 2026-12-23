@@ -1,0 +1,63 @@
+{
+  "id": "sand_tomb",
+  "tier": 2,
+  "effects": [
+    {
+      "trigger": "on_round_start",
+      "condition": {
+        "round": "multiple_of 3"
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "all"
+          },
+          "status": "fragile",
+          "stacks": 1
+        }
+      ]
+    },
+    {
+      "trigger": "on_turn_start",
+      "condition": {
+        "any": [
+          {
+            "has_tag": "construct",
+            "on": "self"
+          },
+          {
+            "has_tag": "mummy",
+            "on": "self"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 4
+        }
+      ]
+    }
+  ],
+  "modifiers": [
+    {
+      "what": "healing",
+      "percent": -30
+    }
+  ],
+  "traits": [
+    {
+      "tags": [
+        "construct",
+        "mummy"
+      ],
+      "immune": [
+        "poison"
+      ]
+    }
+  ]
+}

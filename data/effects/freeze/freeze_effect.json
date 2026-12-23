@@ -1,0 +1,31 @@
+{
+  "id": "freeze",
+  "polarity": "negative",
+  "tags": [
+    "frost",
+    "dot"
+  ],
+  "count": "stacks",
+  "max_stacks": 5,
+  "expires": "by_one",
+  "on_apply": [
+    {
+      "type": "deal_damage",
+      "target": {
+        "selector": "self"
+      },
+      "amount": "1% max_hp * stacks",
+      "damage_type": "frost",
+      "ignore_block": true
+    }
+  ],
+  "tick": {
+    "trigger": "on_turn_start",
+    "actions": [
+      {
+        "type": "freeze_card",
+        "selector": "random_card_in_hand"
+      }
+    ]
+  }
+}

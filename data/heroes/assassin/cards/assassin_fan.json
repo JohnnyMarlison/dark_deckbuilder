@@ -1,0 +1,25 @@
+{
+  "id": "assassin_fan",
+  "name": "Веер клинков",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "assassin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 3,
+          "damage_type": "physical",
+          "times": 3
+        }
+      ]
+    }
+  ]
+}

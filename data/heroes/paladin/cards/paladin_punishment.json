@@ -1,0 +1,66 @@
+{
+  "id": "paladin_punishment",
+  "name": "Кара небесная",
+  "type": "spell",
+  "cost": 2,
+  "pools": [
+    "paladin"
+  ],
+  "description": "Наносит 10 урона светом сквозь защиту. Если на цели Ослепление или Слабость — 16 урона.",
+  "effects": [
+    {
+      "trigger": "on_play",
+      "condition": {
+        "not": {
+          "any": [
+            {
+              "has_status": "blind",
+              "on": "target"
+            },
+            {
+              "has_status": "weak",
+              "on": "target"
+            }
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 10,
+          "damage_type": "holy",
+          "pierce": true
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "condition": {
+        "any": [
+          {
+            "has_status": "blind",
+            "on": "target"
+          },
+          {
+            "has_status": "weak",
+            "on": "target"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 16,
+          "damage_type": "holy",
+          "pierce": true
+        }
+      ]
+    }
+  ]
+}

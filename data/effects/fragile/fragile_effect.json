@@ -1,0 +1,12 @@
+{
+  "id": "fragile",
+  "polarity": "negative",
+  "count": "turns",
+  "expires": "by_one",
+  "modifiers": [
+    {
+      "what": "block_gained",
+      "percent": -50
+    }
+  ]
+}

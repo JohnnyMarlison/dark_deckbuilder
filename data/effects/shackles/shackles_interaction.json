@@ -1,0 +1,38 @@
+{
+  "reactions": [
+    {
+      "id": "execution",
+      "with": [
+        "shackles",
+        "vulnerable"
+      ],
+      "modifiers": [
+        {
+          "what": "damage_taken",
+          "percent": 100,
+          "crit": true,
+          "condition": {
+            "is_pierce": true
+          }
+        }
+      ],
+      "effects": [
+        {
+          "trigger": "on_damage_taken",
+          "condition": {
+            "is_crit": true
+          },
+          "actions": [
+            {
+              "type": "remove_status",
+              "target": {
+                "selector": "self"
+              },
+              "status": "shackles"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

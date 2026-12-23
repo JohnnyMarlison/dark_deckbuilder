@@ -1,0 +1,15 @@
+{
+  "id": "bulwark",
+  "polarity": "positive",
+  "max_stacks": 1,
+  "expires": "at_once",
+  "on_apply": [
+    {
+      "type": "gain_block",
+      "target": {
+        "selector": "self"
+      },
+      "amount": "100% block"
+    }
+  ]
+}

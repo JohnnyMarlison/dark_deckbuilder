@@ -1,0 +1,25 @@
+{
+  "id": "neutral_small_pill",
+  "name": "Маленькая пилюля силы",
+  "type": "spell",
+  "cost": 0,
+  "pools": [
+    "neutrals"
+  ],
+  "exhaust": true,
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_stamina",
+          "amount": 1
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

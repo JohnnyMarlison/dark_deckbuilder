@@ -1,0 +1,59 @@
+{
+  "id": "twilight_forest",
+  "tier": 3,
+  "effects": [
+    {
+      "trigger": "on_combat_start",
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "all",
+            "filter": {
+              "has_tag_any": [
+                "beast",
+                "shadow"
+              ]
+            }
+          },
+          "status": "dodge",
+          "stacks": 1
+        }
+      ]
+    },
+    {
+      "trigger": "on_hit",
+      "condition": {
+        "all": [
+          {
+            "is_first_attack_this_turn": true
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "has_tag": "beast",
+                  "on": "self"
+                },
+                {
+                  "has_tag": "shadow",
+                  "on": "self"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "roll",
+          "chance": 0.25
+        },
+        {
+          "type": "cancel_attack",
+          "on_success": true
+        }
+      ]
+    }
+  ]
+}

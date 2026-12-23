@@ -1,0 +1,25 @@
+{
+  "id": "neutral_large_pill",
+  "name": "Большая пилюля силы",
+  "type": "spell",
+  "cost": 2,
+  "pools": [
+    "neutrals"
+  ],
+  "exhaust": true,
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_stamina",
+          "amount": 3
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

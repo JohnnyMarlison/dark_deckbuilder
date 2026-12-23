@@ -1,29 +1,45 @@
-import arcade
-from config import SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE
-from views.menu.menu_view import MenuView
-from visuals.ui.achievement_popup import AchievementToastManager
-from audio.sound_manager import sound_manager
+"""Точка входа игры: движок и главное меню."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import importlib
+import logging
+import sys
+
+from config import APP_ID, GAME_TITLE
+from engine.app import Engine
+from engine.launcher import launch
+from engine.storage import default_root
+from views.menu.main_menu_view import MainMenuView
+
+log = logging.getLogger("game")
 
 
-class GameWindow(arcade.Window):
-    def __init__(self, width: int, height: int, title: str):
-        super().__init__(width, height, title)
-        self.toast_manager = AchievementToastManager()
-
-    def on_update(self, delta_time: float):
-        super().on_update(delta_time)
-        self.toast_manager.update(delta_time)
-
-    def on_draw(self):
-        super().on_draw()
-        self.toast_manager.draw()
+def _install_dev_tools(engine: Engine) -> None:
+    """dev_tools подключается по имени: в релизной сборке этой папки нет."""
+    try:
+        importlib.import_module("dev_tools").install(engine)
+    except ModuleNotFoundError:
+        log.warning("dev_tools нет в этой сборке, ключ --dev пропущен")
 
 
-def main():
-    window = GameWindow(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
-    window.show_view(MenuView())
-    arcade.run()
+async def main() -> int:
+    parser = argparse.ArgumentParser(description=GAME_TITLE)
+    parser.add_argument("--dev", action="store_true", help="панель разработчика по F1")
+    options = parser.parse_args()
+
+    def start(engine: Engine) -> None:
+        engine.push_view(MainMenuView(engine))
+        if options.dev:
+            _install_dev_tools(engine)
+
+    return await launch(GAME_TITLE, APP_ID, default_root(), start)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(asyncio.run(main()))
+    except KeyboardInterrupt:  # Ctrl+C в консоли — обычный выход
+        sys.exit(130)

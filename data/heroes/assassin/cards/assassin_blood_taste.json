@@ -1,0 +1,44 @@
+{
+  "id": "assassin_blood_taste",
+  "name": "Вкус крови",
+  "type": "attack",
+  "cost": 3,
+  "pools": [
+    "assassin"
+  ],
+  "requires": {
+    "stat": "self.block",
+    "op": ">=",
+    "value": 5
+  },
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "lose_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 5
+        },
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 12,
+          "damage_type": "physical",
+          "pierce": true
+        },
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 12
+        }
+      ]
+    }
+  ]
+}

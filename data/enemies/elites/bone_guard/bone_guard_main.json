@@ -1,0 +1,11 @@
+{
+  "id": "bone_guard",
+  "name": "Костяной страж",
+  "tags": [
+    "undead",
+    "warrior"
+  ],
+  "skeleton": "humanoid",
+  "max_hp": 115,
+  "stamina": 3
+}

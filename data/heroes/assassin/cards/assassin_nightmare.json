@@ -1,0 +1,33 @@
+{
+  "id": "assassin_nightmare",
+  "name": "Кошмар в тени",
+  "type": "attack",
+  "cost": 3,
+  "pools": [
+    "assassin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 3,
+          "damage_type": "physical",
+          "pierce": true
+        },
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 15,
+          "damage_type": "physical"
+        }
+      ]
+    }
+  ]
+}

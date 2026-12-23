@@ -1,0 +1,28 @@
+{
+  "id": "warrior_sword",
+  "name": "Меч воина",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 10,
+          "damage_type": "physical",
+          "bonus": {
+            "stat": "self.block",
+            "mult": 1.0
+          }
+        }
+      ]
+    }
+  ]
+}

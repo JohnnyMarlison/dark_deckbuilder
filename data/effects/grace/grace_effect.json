@@ -1,0 +1,7 @@
+{
+  "id": "grace",
+  "polarity": "positive",
+  "count": "stacks",
+  "max_stacks": 3,
+  "ward": "absorb"
+}

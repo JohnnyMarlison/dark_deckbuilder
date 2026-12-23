@@ -1,0 +1,32 @@
+{
+  "id": "warrior_shield_bash",
+  "name": "Удар щитом",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 5,
+          "damage_type": "physical",
+          "bonus": {
+            "stat": "self.block",
+            "mult": 1.0
+          }
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

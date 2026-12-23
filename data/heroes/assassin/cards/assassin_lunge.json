@@ -1,0 +1,28 @@
+{
+  "id": "assassin_lunge",
+  "name": "Быстрый выпад",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "assassin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 4,
+          "damage_type": "physical"
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

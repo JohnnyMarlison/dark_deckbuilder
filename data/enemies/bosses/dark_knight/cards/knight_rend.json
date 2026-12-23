@@ -1,0 +1,25 @@
+{
+  "id": "knight_rend",
+  "name": "Рассечение Бездны",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "dark_knight"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 13,
+          "damage_type": "physical",
+          "pierce": true
+        }
+      ]
+    }
+  ]
+}
