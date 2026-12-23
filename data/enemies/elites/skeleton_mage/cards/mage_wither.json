@@ -1,0 +1,32 @@
+{
+  "id": "mage_wither",
+  "name": "Проклятие увядания",
+  "type": "spell",
+  "cost": 2,
+  "pools": [
+    "skeleton_mage"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 9,
+          "damage_type": "ethereal"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "fragile",
+          "stacks": 2
+        }
+      ]
+    }
+  ]
+}

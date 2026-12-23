@@ -1,0 +1,30 @@
+{
+  "id": "paladin_call_steadfast",
+  "name": "Воззвание к Незыблемости",
+  "type": "defense",
+  "cost": 0,
+  "pools": [
+    "paladin"
+  ],
+  "limit": {
+    "per_turn": 2
+  },
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "swap_stance",
+          "stance_id": "steadfast"
+        },
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 4
+        }
+      ]
+    }
+  ]
+}

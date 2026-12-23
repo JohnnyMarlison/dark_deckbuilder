@@ -11,13 +11,14 @@ import logging
 import random
 from collections import deque
 from collections.abc import Iterator, Sequence
+from copy import deepcopy
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import TYPE_CHECKING, NamedTuple
 
 from core.combat.context import Context
 from core.combat.effects import run_actions
-from core.combat.events import IMMUNE, MISSED, REACTION, CombatEventQueue, Event
+from core.combat.events import IMMUNE, MISSED, ORB, REACTION, CombatEventQueue, Event
 from core.effects import vocabulary as words
 from core.effects.rules import Location, Modifier, Trait
 from core.entities.creature import HAND_SIZE, CardCopy, Creature, StatusOn
@@ -63,7 +64,7 @@ class _Active(NamedTuple):
 
 class Battle:
     def __init__(self, data: GameData, heroes: Sequence[Creature], enemies: Sequence[Creature],
-                 location: Location | None = None, seed: int = 0):  # fmt: skip
+                 location: Location | None = None, seed: int | str = 0):  # fmt: skip
         self.data = data
         self.location = location
         self.rng = random.Random(seed)
@@ -97,6 +98,16 @@ class Battle:
     def is_active(self, creature: Creature) -> bool:
         return not self.finished and not creature.dead and creature in self.sides[self.active_side]
 
+    def clone(self) -> Battle:
+        """Копия, в которой можно доиграть вперёд, не трогая сам бой. Правила и карты у них общие."""
+        memo: dict = {id(shared): shared for shared in (self.data, self.location) if shared}
+        memo[id(self.events)] = CombatEventQueue()
+        for creature in self.creatures:
+            piles = (creature.draw_pile, creature.hand, creature.discard_pile, creature.exhausted)
+            shared = [creature.stats, creature.abilities, creature.last_played, *(held.card for pile in piles for held in pile)]
+            memo |= {id(item): item for item in shared}
+        return deepcopy(self, memo)
+
     def traits_of(self, creature: Creature) -> list[Trait]:
         return [trait for trait in self.location.traits if trait.suits(creature.tags)] if self.location else []
 
@@ -109,6 +120,8 @@ class Battle:
                 creature.max_hp += extra
                 creature.hp += extra
             self.rng.shuffle(creature.draw_pile)
+        self.opening = {creature: creature.snapshot() for creature in self.creatures}  # с чего начинает показ
+        self._prepare_enemies()
         self._emit(Event("on_combat_start"))
         for creature in self.creatures:
             for status in self._permanent(creature):
@@ -131,6 +144,12 @@ class Battle:
             self._emit(Event("on_turn_start", creature, creature))
         self._resolve()
 
+    def _prepare_enemies(self) -> None:
+        """Враги добирают руку заранее: на ходу игрока уже известно, что они задумали."""
+        for enemy in self.sides[1]:
+            if not enemy.dead:
+                self.draw(enemy, HAND_SIZE - len(enemy.hand))
+
     def _acting(self) -> list[Creature]:
         return [creature for creature in self.sides[self.active_side] if not creature.dead]
 
@@ -151,6 +170,7 @@ class Battle:
         if self.finished:
             return
         if self.active_side == 1:
+            self._prepare_enemies()
             self._emit(Event("on_round_end"))
             self._resolve()
             self.round += 1
@@ -194,16 +214,19 @@ class Battle:
         ctx = Context(self, creature, Event("cost", creature, creature, card=copy.card), upcoming=1)
         cost = copy.card.cost - copy.discount - copy.turn_discount - creature.next_card_discount
         cost += sum(active.modifier.amount * active.times for active in self._modifiers(words.FLAT_MODIFIED, creature, ctx))
+        cost += sum(own["amount"] for own in copy.card.modifiers if ctx.holds(own.get("condition")))
         return max(0, cost)
 
     def why_not(self, creature: Creature, copy: CardCopy) -> str:
-        """Почему карту нельзя сыграть: turn, forbidden, limit или stamina. Пустая строка — можно."""
+        """Почему карту нельзя сыграть: turn, forbidden, limit, requires или stamina. Пустая строка — можно."""
         if not self.is_active(creature):
             return "turn"
         if any(self.data.statuses[status].forbids == copy.card.type for status in creature.statuses):
             return "forbidden"
         if copy.card.per_turn and creature.copies_played.get(copy.card.id, 0) >= copy.card.per_turn:
             return "limit"
+        if not Context(self, creature, Event("cost", creature, creature, card=copy.card), upcoming=1).holds(copy.card.requires):
+            return "requires"
         return "" if self.cost_of(creature, copy) <= creature.stamina else "stamina"
 
     def play(self, creature: Creature, copy: CardCopy, target: Creature | None = None) -> bool:
@@ -227,6 +250,8 @@ class Battle:
         self._resolve()
         if self.finished:
             return True
+        if creature.stats.orb_slots and creature.orbs and not card.elements:
+            self.charge_orb(creature, creature.orbs[-1])  # чужая карта — эфир: повторяет последнюю стихию
         for (wounded, status), stacks in self._spent.items():
             self.remove_status(wounded, status, stacks)
         attacked = bool(played.struck)
@@ -236,7 +261,7 @@ class Battle:
             self._emit(Event("on_exhaust", creature, creature, card=card))
         else:
             creature.discard_pile.append(copy)
-        self._emit(Event("on_card_played_by_owner", creature, target, card=card, is_attack=attacked))
+        self._emit(Event("on_card_played_by_owner", creature, target, card=card, is_attack=attacked, missed=played.missed))
         self._resolve()
         return True
 
@@ -311,6 +336,15 @@ class Battle:
             self._emit(Event("on_block_broken", source, target, blocked))
         if not target.hp:
             self.die(target, source)
+        self._update_phase(target)
+
+    def _update_phase(self, creature: Creature) -> None:
+        """Босс переходит в следующую фазу, когда здоровья остаётся мало. Обратно не возвращается."""
+        left = creature.hp * 100 / creature.max_hp
+        phase = 1 + sum(left <= edge for edge in creature.stats.phases)
+        if phase > creature.phase and not creature.dead:
+            creature.phase = phase
+            self._emit(Event("on_phase_change", creature, creature, phase))
 
     def _attack_power(self, strike: Event, raw: Fraction) -> tuple[Fraction, bool]:
         """Бонусы атакующего складываются, а поправки цели и штрафы умножаются."""
@@ -368,20 +402,49 @@ class Battle:
             if active.from_status:
                 self._emit(Event("on_heal_blocked", creature, creature, amount - rest))
             amount = rest
-        amount = min(amount, creature.max_hp - creature.hp)
-        if amount > 0:
-            creature.hp += amount
-            self._emit(Event("on_heal", creature, creature, amount))
+        healed = min(amount, creature.max_hp - creature.hp)
+        if healed > 0:
+            creature.hp += healed
+            self._emit(Event("on_heal", creature, creature, healed))
+        if amount > healed:
+            self._emit(Event("on_overheal", creature, creature, amount - healed))
 
     def gain_stamina(self, creature: Creature, amount: int) -> None:
         creature.stamina = min(MAX_STAMINA, creature.stamina + amount)
         self.report(Event("stamina", creature, creature, amount))
 
     def die(self, creature: Creature, killer: Creature | None = None) -> None:
-        if not creature.dead:
+        """Смерть можно предотвратить. Ответ нужен сразу, поэтому без очереди."""
+        if creature.dead:
+            return
+        creature.hp = 0
+        blow = Event("on_lethal", killer, creature)
+        self._wake(blow, self._depth)
+        if not blow.cancelled:
             creature.dead = True
-            creature.hp = 0
             self._emit(Event("on_death", killer, creature))
+
+    # --- классовые механики ---
+
+    def swap_stance(self, creature: Creature, stance: str) -> None:
+        """Столпы Паладина. Что даёт каждый, описано в способностях героя."""
+        creature.stances_used.add(stance)
+        if creature.stance != stance:
+            creature.stance = stance
+            self._emit(Event("on_stance_swapped", creature, creature, status=stance))
+
+    def charge_orb(self, creature: Creature, element: str) -> None:
+        """Призма стихий: новая сфера вытесняет самую старую, полный набор одинаковых даёт выброс."""
+        slots = creature.stats.orb_slots
+        if not slots:
+            return
+        creature.orbs.append(element)
+        del creature.orbs[:-slots]
+        creature.elements_used.add(element)
+        self.report(Event(ORB, creature, creature, status=element))
+        if creature.orbs == [element] * slots:
+            creature.orbs.clear()
+            self._emit(Event("on_resonance", creature, creature, status=element))
 
     # --- статусы ---
 
@@ -392,6 +455,8 @@ class Battle:
             self.report(Event(IMMUNE, source, creature, stacks, status=status))
             return
         rules = self.data.statuses[status]
+        if rules.negative and self._warded(creature, status, stacks, source):
+            return
         if rules.instant:
             self.applied_this_turn.add((creature, status))
             self._emit(Event("on_status_applied", source, creature, min(stacks, rules.max_stacks), status=status))
@@ -404,6 +469,17 @@ class Battle:
         state.turns_left = max(state.turns_left, duration)
         self.applied_this_turn.add((creature, status))
         self._emit(Event("on_status_applied", source, creature, stacks, status=status))
+
+    def _warded(self, creature: Creature, status: str, stacks: int, source: Creature | None) -> bool:
+        """Благодать поглощает отрицательный статус, Отражение возвращает его врагу."""
+        shield = next((key for key in creature.statuses if self.data.statuses[key].ward), None)
+        if shield is None:
+            return False
+        self.report(Event(IMMUNE, source, creature, stacks, status=status, cause=f"status.{shield}"))
+        self.remove_status(creature, shield, 1)
+        if self.data.statuses[shield].ward == "reflect" and source and source is not creature:
+            self.apply_status(source, status, stacks, creature)
+        return True
 
     def remove_status(self, creature: Creature, status: str, stacks: int = 0) -> int:
         """Снимает стаки, 0 — все. Возвращает, сколько снято."""
@@ -429,6 +505,7 @@ class Battle:
             for modifier in self.data.statuses[status].modifiers
         ]
         found += [_Active(modifier, 1, True) for reaction in self._reactions_on(creature) for modifier in reaction.modifiers]
+        found += [_Active(modifier, 1, False) for modifier in creature.stats.modifiers]
         if self.location:
             found += [_Active(modifier, 1, False) for modifier in self.location.modifiers]
         return [active for active in found if active.modifier.what == what and ctx.holds(active.modifier.condition)]
@@ -510,7 +587,7 @@ class Battle:
             yield from self._status_listeners(creature, event)
         for creature in subjects:
             yield from self._matching(f"creature.{creature.stats.id}", creature, creature.abilities, event)
-        # Между способностями и локацией встанут классовые механики и экипировка (этапы 3 и 5).
+        # Классовые механики записаны в тех же способностях. Между ними и локацией встанет экипировка (этап 5).
         if self.location:
             yield from self._matching(f"location.{self.location.id}", None if shared else subject, self.location.effects, event)
         if event.target:

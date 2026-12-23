@@ -13,6 +13,8 @@ from core.entities.creature import Creature, Snapshot
 MISSED = "missed"  # атака отменена: Уклонение, мрак
 IMMUNE = "immune"  # статус не подействовал
 REACTION = "reaction"  # сработала реакция статусов, её id лежит в status
+SURVIVED = "survived"  # смертельный удар пережит
+ORB = "orb"  # заряжена сфера, её стихия лежит в status
 UNSUPPORTED = "unsupported"  # действие из более поздних этапов, его название лежит в status
 
 
@@ -34,6 +36,7 @@ class Event:
     cancelled: bool = False
     depth: int = 0  # сколько триггеров подряд привело к этому событию
     struck: dict[Creature, bool] = field(default_factory=dict)  # кого карта уже атаковала и попала ли
+    missed: set[Creature] = field(default_factory=set)  # мимо кого карта прошла целиком
     after: Snapshot | None = None  # состояние цели сразу после события
 
     @property

@@ -1,0 +1,24 @@
+{
+  "ai": {
+    "type": "rotation",
+    "loop": [
+      "knight_will",
+      "knight_flame",
+      "knight_reforge",
+      "knight_rend"
+    ],
+    "phases": {
+      "2": [
+        "knight_reforge",
+        "knight_rend",
+        "knight_will",
+        "knight_flame"
+      ],
+      "3": [
+        "knight_will",
+        "knight_rend",
+        "knight_flame"
+      ]
+    }
+  }
+}

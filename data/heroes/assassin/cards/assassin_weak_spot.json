@@ -1,0 +1,33 @@
+{
+  "id": "assassin_weak_spot",
+  "name": "Поиск уязвимостей",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "assassin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 10,
+          "damage_type": "physical",
+          "pierce": true
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "focus",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

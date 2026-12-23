@@ -189,10 +189,10 @@ def test_new_owner_with_enter(author, root):
 
 
 def test_filter_and_search(author):
-    author.pick("filter", "Паладин")
+    author.pick("filter", "Кристальный дракон")
     assert author.view._shown_cards() == []
     author.press("+ Новая карта")
-    assert author.card.pools == ["paladin"]  # новая карта сразу в выбранном пуле
+    assert author.card.pools == ["crystal_dragon"]  # новая карта сразу в выбранном пуле
     author.pick("filter", "Воин")
     author.fill("search", "щит")
     assert [card.id for card in author.view._shown_cards()] == ["warrior_shield_bash", "warrior_shield"]

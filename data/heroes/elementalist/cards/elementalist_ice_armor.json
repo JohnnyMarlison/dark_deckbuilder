@@ -1,0 +1,35 @@
+{
+  "id": "elementalist_ice_armor",
+  "name": "Ледяной панцирь",
+  "type": "defense",
+  "cost": 2,
+  "pools": [
+    "elementalist"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 9
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "grace",
+          "stacks": 1
+        },
+        {
+          "type": "charge_orb",
+          "element": "frost"
+        }
+      ]
+    }
+  ]
+}

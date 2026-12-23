@@ -10,10 +10,11 @@ import pytest
 
 from core.combat.battle import Battle
 from core.data_loader.game_data import GameData
+from core.entities.ai_patterns import next_card
 from core.entities.creature import CardCopy, Creature
-from dev_tools.battle_sandbox import opponents
+from core.locale import _current
 from dev_tools.battle_sandbox.journal import line_of
-from dev_tools.battle_sandbox.view import _REASONS, HandCard, SandboxView, missing_in
+from dev_tools.battle_sandbox.view import HandCard, SandboxView, missing_in
 from tests.conftest import DATA
 from visuals.battle.stage import BattleStage
 from visuals.locations.props import PROPS
@@ -52,7 +53,7 @@ def test_scenery_draws_the_same_picture_every_time(data, screen, location):
 def duel(data, location, enemy_id, seed):
     hero, enemy = Creature(data.creatures["warrior"]), Creature(data.creatures[enemy_id])
     hero.draw_pile = [CardCopy(card) for card in data.cards.values()]
-    enemy.draw_pile = opponents.deck_of(enemy_id)
+    enemy.draw_pile = data.deck_of(enemy_id)
     return Battle(data, [hero], [enemy], data.locations[location], seed)
 
 
@@ -69,7 +70,7 @@ def show_all(stage, screen):
 def test_stage_ends_up_with_the_real_state(data, screen, location, animated):
     """Весь бой до конца: показанное здоровье, Защита и статусы совпадают с расчётом."""
     rng = random.Random(location)
-    battle = duel(data, location, rng.choice(opponents.IDS), rng.randrange(1000))
+    battle = duel(data, location, rng.choice(sorted(data.loot)), rng.randrange(1000))
     stage = BattleStage(battle, data, animated)
     seen = []
     stage.on_event = lambda event: seen.append(line_of(event, data))
@@ -84,7 +85,7 @@ def test_stage_ends_up_with_the_real_state(data, screen, location, animated):
         if battle.finished:
             break
         actor, target = battle.sides[battle.active_side][0], battle.sides[1 - battle.active_side][0]
-        copy = opponents.next_card(battle, actor)
+        copy = next_card(battle, actor)
         if copy:
             battle.play(actor, copy, target)
         else:
@@ -221,7 +222,8 @@ def test_sandbox_explains_every_refusal(player, sandbox):
     while sandbox.stage.busy:
         sandbox.stage.update(STEP)
     refused()
-    assert seen == set(_REASONS)
+    assert {f"battle.why.{reason}" for reason in seen} <= set(_current().texts)
+    assert seen == {"stamina", "limit", "forbidden", "turn"}
 
 
 def test_sandbox_shows_what_a_status_does(player, sandbox):
@@ -252,6 +254,7 @@ def test_sandbox_hero_can_lose(player, sandbox):
     player.engine.settings.animations = False
     wait(player, sandbox)
     sandbox.hero.hp = 1
+    del sandbox.hero.statuses["undying"]
     player.press("Герою")
     wait(player, sandbox)
     assert sandbox.battle.winner == 1 and sandbox.hero.dead
@@ -274,4 +277,4 @@ def test_sandbox_survives_broken_data(player, sandbox):
 
 def test_missing_data_is_named(tmp_path):
     missing = missing_in(GameData(tmp_path))
-    assert "карты воина" in missing and "существо «warrior»" in missing
+    assert missing == ["герой с картами", "враг с картами", "локация"]

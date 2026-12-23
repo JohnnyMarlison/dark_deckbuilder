@@ -93,6 +93,10 @@ class Context:
             return self.battle.round % _number(condition["round"]) == 0
         if kind == "active_stance":
             return bool(self.owner) and self.owner.stance == condition["active_stance"]
+        if kind == "orbs":
+            return bool(self.owner) and self.owner.orbs.count(condition["orbs"]) >= _number(condition["count"])
+        if kind == "resonance":
+            return self.event.status == condition["resonance"]
         if kind == "status_applied":
             return (target, condition["status_applied_this_turn"]) in self.battle.applied_this_turn
         if kind == "status_meets_status":
@@ -102,7 +106,10 @@ class Context:
         if kind == "phase":
             return bool(self.owner) and self.owner.phase == condition["phase"]
         if kind == "distinct":
-            return bool(self.owner) and _COMPARE[condition["op"]](len(self.owner.stances_used), condition["value"])
+            if not self.owner:
+                return False
+            stances = condition["count_distinct"] == "stances_activated_this_turn"
+            return _COMPARE[condition["op"]](len(self.owner.stances_used if stances else self.owner.elements_used), condition["value"])
         raise ValueError(f"непонятное условие {condition}")
 
     # --- цели ---

@@ -5,6 +5,36 @@
     "goblin"
   ],
   "skeleton": "humanoid",
-  "max_hp": 160,
-  "stamina": 3
+  "max_hp": 130,
+  "stamina": 3,
+  "phases": [
+    60,
+    30
+  ],
+  "abilities": [
+    {
+      "trigger": "on_phase_change",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "trigger": "on_phase_change",
+      "condition": {
+        "phase": 3
+      },
+      "actions": [
+        {
+          "type": "gain_stamina",
+          "amount": 1
+        }
+      ]
+    }
+  ]
 }

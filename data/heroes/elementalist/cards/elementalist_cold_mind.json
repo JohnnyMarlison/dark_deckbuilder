@@ -1,0 +1,31 @@
+{
+  "id": "elementalist_cold_mind",
+  "name": "Холодный расчет",
+  "type": "defense",
+  "cost": 1,
+  "pools": [
+    "elementalist"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 4
+        },
+        {
+          "type": "draw",
+          "count": 1
+        },
+        {
+          "type": "charge_orb",
+          "element": "frost"
+        }
+      ]
+    }
+  ]
+}

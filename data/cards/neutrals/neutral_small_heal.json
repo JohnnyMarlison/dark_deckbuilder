@@ -1,0 +1,23 @@
+{
+  "id": "neutral_small_heal",
+  "name": "Маленькое зелье исцеления",
+  "type": "heal",
+  "cost": 0,
+  "pools": [
+    "neutrals"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 4
+        }
+      ]
+    }
+  ]
+}

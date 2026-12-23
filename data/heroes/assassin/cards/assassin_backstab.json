@@ -1,0 +1,28 @@
+{
+  "id": "assassin_backstab",
+  "name": "Клинок исподтишка",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "assassin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 6,
+          "damage_type": "physical"
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

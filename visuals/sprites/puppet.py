@@ -47,7 +47,7 @@ class Puppet:
         self.skin = SKINS[creature_id]
         self.rig = Rig(archetype, self.skin.lengths)
         self.animator = Animator(archetype["clips"])
-        self.scale = scale
+        self.scale = scale = scale * self.skin.size
         self.mirrored = mirrored  # враги стоят справа и смотрят влево
         self.reach = 0.0  # сколько пикселей пробегает при ударе
         self.ragdoll: Ragdoll | None = None

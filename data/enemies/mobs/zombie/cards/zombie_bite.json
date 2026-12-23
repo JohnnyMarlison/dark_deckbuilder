@@ -1,0 +1,31 @@
+{
+  "id": "zombie_bite",
+  "name": "Тяжёлый укус",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "zombie"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 10,
+          "damage_type": "physical"
+        },
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "neutral_heavy_strike",
+  "name": "Крепкий удар",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "neutrals"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 9,
+          "damage_type": "physical"
+        }
+      ]
+    }
+  ]
+}

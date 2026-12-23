@@ -1,0 +1,28 @@
+{
+  "id": "paladin_call_wrath",
+  "name": "Гневный призыв",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "paladin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "swap_stance",
+          "stance_id": "retribution"
+        },
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 6,
+          "damage_type": "holy"
+        }
+      ]
+    }
+  ]
+}

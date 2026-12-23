@@ -1,0 +1,32 @@
+{
+  "id": "lich_plague",
+  "name": "Чумной туман",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "supreme_lich"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 5,
+          "damage_type": "poison"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "poison",
+          "stacks": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "ai": {
+    "type": "rotation",
+    "loop": [
+      "mage_wither",
+      "mage_arrow",
+      "mage_black_flame",
+      "mage_shroud"
+    ],
+    "reactive": [
+      {
+        "if": {
+          "stat": "self.hp_percent",
+          "op": "<",
+          "value": 35
+        },
+        "weight_bonus": "mage_shroud"
+      }
+    ]
+  }
+}

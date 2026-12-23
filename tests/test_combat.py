@@ -254,12 +254,12 @@ def test_zeal_gives_half_of_max_stamina_at_once(data):
 
 
 def test_warrior_plate_and_stance(data):
-    """Карты воина из data/: латы дают 1 + половину от 4, стойка удваивает Защиту вместе со своими 8."""
+    """Карты воина из data/: латы дают 1 + половину от 4, стойка удваивает Защиту вместе со своими 4."""
     field = Field(data, hero=fighter(stamina=4, block=10))
     for name in ("warrior_plate", "warrior_stance"):
         field.hero.hand.append(copy := CardCopy(data.cards[name]))
         assert field.play(field.hero, copy)
-    assert field.hero.stamina == 4 + 3 - 3 and field.hero.block == 36
+    assert field.hero.stamina == 4 + 3 - 3 and field.hero.block == (10 + 4) * 2
 
 
 def test_bulwark_doubles_current_block(data):

@@ -1,0 +1,32 @@
+{
+  "id": "guard_shackles",
+  "name": "Костяные оковы",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "bone_guard"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 5,
+          "damage_type": "physical"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "shackles",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

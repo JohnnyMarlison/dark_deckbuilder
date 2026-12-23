@@ -11,12 +11,13 @@ from collections.abc import Callable
 import pygame
 
 from core.combat.battle import Battle
-from core.combat.events import IMMUNE, MISSED, REACTION, Event
+from core.combat.events import IMMUNE, MISSED, ORB, REACTION, SURVIVED, Event
 from core.data_loader.game_data import GameData
 from core.entities.creature import Creature, Snapshot
 from core.locale import tr
 from engine import theme
 from visuals.battle.floaters import Effects
+from visuals.battle.orbs import ORB_COLORS, draw_orbs
 from visuals.battle.plate import draw_plate
 from visuals.locations.scenery import Scenery
 from visuals.sprites.puppet import Puppet
@@ -52,8 +53,8 @@ class BattleStage:
                 self.puppets[creature] = Puppet(creature.stats.id, data.skeletons[creature.stats.skeleton], SCALE, mirrored=side == 1)
                 self.spots[creature] = _SIDES[side] + _STEP * index * (1 if side else -1), GROUND
                 # События начала боя ещё не показаны, поэтому начинаем с исходного состояния.
-                self.shown[creature] = Snapshot(creature.max_hp, creature.max_hp, creature.stats.block, creature.max_stamina, {})
-                self._trail[creature] = creature.max_hp
+                self.shown[creature] = battle.opening[creature]
+                self._trail[creature] = self.shown[creature].hp
         self._views: dict[str, Callable[[Event], float]] = {
             "on_play": self._show_play,
             "on_damage_taken": self._show_damage,
@@ -63,6 +64,11 @@ class BattleStage:
             "on_heal": self._show_heal,
             "on_status_applied": self._show_status,
             "on_turn_start": lambda event: 0.3,
+            "on_stance_swapped": lambda event: self._shout(event, tr(f"stance.{event.status}"), theme.GOLD_BRIGHT),
+            "on_resonance": lambda event: self._shout(event, tr(f"resonance.{event.status}"), ORB_COLORS[event.status]),
+            "on_phase_change": lambda event: self._shout(event, tr("battle.phase", phase=event.amount), _AMBER),
+            SURVIVED: lambda event: self._shout(event, tr("battle.survived"), theme.GOLD_BRIGHT),
+            ORB: self._show_orb,
             MISSED: self._show_missed,
             IMMUNE: self._show_immune,
             REACTION: self._show_reaction,
@@ -188,6 +194,17 @@ class BattleStage:
         self.effects.say(self.data.reactions[event.status].name, self._over(event.target), _AMBER, 46)
         return 0.45
 
+    def _shout(self, event: Event, words: str, color: theme.Color) -> float:
+        """Важная перемена: вспышка и крупная надпись над бойцом."""
+        self.puppets[event.target].flash(color)
+        self.effects.burst(self.puppets[event.target].spot(self.spots[event.target], "chest"), color, 24)
+        self.effects.say(words, self._over(event.target), color, 42)
+        return 0.45
+
+    def _show_orb(self, event: Event) -> float:
+        self.effects.burst(self.puppets[event.target].spot(self.spots[event.target], "chest"), ORB_COLORS[event.status], 10)
+        return 0.12
+
     # --- рисование ---
 
     def _over(self, creature: Creature) -> tuple[int, int]:
@@ -200,6 +217,9 @@ class BattleStage:
 
     def draw(self, surface: pygame.Surface) -> None:
         self.scenery.draw(surface)
+        for creature, (x, y) in self.spots.items():
+            if creature.stats.orb_slots and self.shown[creature].hp:
+                draw_orbs(surface, (x - 150, y - 250), self.shown[creature].orbs, creature.stats.orb_slots)
         for creature in self._order:
             self.puppets[creature].draw(surface, self.spots[creature])
         self.scenery.draw_front(surface)

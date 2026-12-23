@@ -9,13 +9,13 @@ from collections.abc import Callable
 from fractions import Fraction
 
 from core.combat.context import Context
-from core.combat.events import UNSUPPORTED, Event
+from core.combat.events import SURVIVED, UNSUPPORTED, Event
 from core.effects import vocabulary as words
 from core.effects.formula import evaluate
 from core.entities.creature import CardCopy, Creature
 
-# Действия, для которых ещё нет сущностей: призывы, золото и классовые механики появятся на этапах 3–5.
-LATER = frozenset({"gain_gold", "lose_gold", "summon", "swap_stance", "charge_orb", "trigger_combo", "redirect"})
+# Действия, для которых ещё нет сущностей: призывы, золото в бою и комбо.
+LATER = frozenset({"gain_gold", "lose_gold", "summon", "trigger_combo", "redirect"})
 
 
 def run_actions(ctx: Context, actions, target: dict | None = None) -> None:
@@ -28,7 +28,7 @@ def run_actions(ctx: Context, actions, target: dict | None = None) -> None:
             ctx.battle.report(Event(UNSUPPORTED, ctx.owner, ctx.owner, status=kind))
             continue
         aim = action.get("target") or target or {"selector": words.ACTIONS[kind].target or "self"}
-        _ACTIONS[kind](ctx, action, ctx.targets(aim))
+        _ACTIONS[kind](ctx, action, [creature for creature in ctx.targets(aim) if creature not in ctx.event.missed])
 
 
 def _whole(ctx: Context, action: dict, target: Creature) -> int:
@@ -56,6 +56,8 @@ def _deal_damage(ctx: Context, action: dict, targets: list[Creature]) -> None:
         if is_attack:
             if target not in event.struck:
                 event.struck[target] = battle.attack_lands(strike)
+                if strike.cancelled and strike.kind == "on_hit":  # промахнулся сам бьющий: до цели не дойдёт и остальное
+                    event.missed.add(target)
             if not event.struck[target]:
                 continue
         for _ in range(action.get("times", 1)):
@@ -184,7 +186,31 @@ def _reduce_cost(ctx, action, _):
             copy.turn_discount += amount
 
 
+# --- классовые механики ---
+
+
+def _swap_stance(ctx, action, _):
+    ctx.battle.swap_stance(ctx.owner, action["stance_id"])
+
+
+def _charge_orb(ctx, action, _):
+    ctx.battle.charge_orb(ctx.owner, action["element"])
+
+
+def _spend_orbs(ctx, *_):
+    """Число потраченных сфер прибавляется к consumed_stacks, как у снятых статусов."""
+    ctx.consumed += len(ctx.owner.orbs)
+    ctx.owner.orbs.clear()
+
+
 # --- остальное ---
+
+
+def _survive(ctx, *_):
+    """Отменяет смерть. Имеет смысл только в ответ на on_lethal."""
+    ctx.event.cancelled = True
+    ctx.owner.hp = max(1, ctx.owner.hp)
+    ctx.battle.report(Event(SURVIVED, ctx.owner, ctx.owner))
 
 
 def _gain_stamina(ctx, action, targets):
@@ -229,6 +255,10 @@ _ACTIONS: dict[str, Callable[[Context, dict, list[Creature]], None]] = {
     "reduce_cost": _reduce_cost,
     "gain_stamina": _gain_stamina,
     "set_stamina": _set_stamina,
+    "swap_stance": _swap_stance,
+    "charge_orb": _charge_orb,
+    "spend_orbs": _spend_orbs,
+    "survive": _survive,
     "roll": _roll,
     "cancel_attack": _cancel_attack,
     "set_flag": _set_flag,

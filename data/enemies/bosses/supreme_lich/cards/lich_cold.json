@@ -1,0 +1,32 @@
+{
+  "id": "lich_cold",
+  "name": "Кольцо холода",
+  "type": "spell",
+  "cost": 2,
+  "pools": [
+    "supreme_lich"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 14,
+          "damage_type": "frost"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "chill",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

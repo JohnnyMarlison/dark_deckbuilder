@@ -1,0 +1,23 @@
+{
+  "id": "skeleton_shield",
+  "name": "Круглый щит",
+  "type": "defense",
+  "cost": 1,
+  "pools": [
+    "skeleton_warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 7
+        }
+      ]
+    }
+  ]
+}

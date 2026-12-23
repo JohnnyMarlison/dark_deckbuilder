@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
-from config import GAME_VERSION, IS_MOBILE, IS_WEB
+from config import GAME_VERSION, IS_MOBILE, IS_WEB, data_root
+from core.data_loader.game_data import GameData
 from core.locale import tr
+from core.modes.arcade_run import REWARD
 from engine import theme
 from engine.anchors import SAFE_AREA, UIAnchor
 from engine.ui_widgets import Button
 from views.base_view import View
+from views.campaign import Campaign, saved_run
+from views.menu.hero_select_view import HeroSelectView
 from views.settings.settings_view import SettingsView
 from visuals.main_menu.backdrop import menu_backdrop
 
@@ -21,7 +25,7 @@ class MainMenuView(View):
         super().__init__(engine)
         self.backdrop = menu_backdrop()
         items = [
-            ("menu.campaign", None),
+            ("menu.campaign", self._open_campaign),
             ("menu.expedition", None),
             ("menu.codex", None),
             ("menu.settings", self._open_settings),
@@ -40,6 +44,32 @@ class MainMenuView(View):
             )
             for i, (key, action) in enumerate(items)
         ]
+
+    def _open_campaign(self) -> None:
+        """Данные читаются заново: правки из редактора карт видны без перезапуска."""
+        data = GameData(data_root())
+        if not data.campaign:
+            self.ask(tr("menu.campaign"), tr("menu.broken_data", problem="\n".join(data.problems[:4])), [(tr("menu.ok"), None, True)])
+            return
+        run = saved_run(self.engine, data)
+        if run is None:
+            self._choose_hero(data)
+            return
+        level = run.road[min(run.level + (run.step == REWARD), len(run.road) - 1)]
+        note = tr("menu.saved_run", hero=data.creatures[run.hero].name, chapter=level.chapter, hp=run.hp, max_hp=run.max_hp)
+        buttons = [
+            (tr("menu.continue"), lambda: self._resume(Campaign(self.engine, data, run)), True),
+            (tr("menu.new_run"), lambda: self._choose_hero(data), False),
+            (tr("menu.cancel"), None, False),
+        ]
+        self.ask(tr("menu.campaign"), note, buttons)
+
+    def _choose_hero(self, data: GameData) -> None:
+        self.engine.push_view(HeroSelectView(self.engine, data))
+
+    def _resume(self, trip: Campaign) -> None:
+        self.engine.push_view(self)
+        trip.show()
 
     def _open_settings(self) -> None:
         self.engine.push_view(SettingsView(self.engine))

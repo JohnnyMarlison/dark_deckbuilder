@@ -1,0 +1,24 @@
+{
+  "id": "king_slash",
+  "name": "Царский рубящий удар",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "goblin_king"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 13,
+          "damage_type": "physical"
+        }
+      ]
+    }
+  ]
+}

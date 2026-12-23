@@ -1,4 +1,4 @@
-"""Проверяет готовый архив на Windows: распаковывает, запускает все программы и создаёт карту.
+"""Проверяет готовый архив на Windows: распаковывает, запускает все программы, начинает поход и создаёт карту.
 
     python installer/check_build.py [папка для снимков экрана]
 
@@ -28,7 +28,7 @@ from config import GAME_TITLE, GAME_VERSION
 
 WM_CLOSE = 0x0010
 KEYBOARD, KEY_UP, UNICODE, SCANCODE = 1, 0x0002, 0x0004, 0x0008  # тип ввода и флаги SendInput
-CONTROL, KEY_N, KEY_S = 0x1D, 0x31, 0x1F  # скан-коды: от раскладки не зависят
+CONTROL, KEY_N, KEY_S, TAB, ENTER = 0x1D, 0x31, 0x1F, 0x0F, 0x1C  # скан-коды: от раскладки не зависят
 TIMEOUT = 40
 
 
@@ -96,6 +96,12 @@ class Program:
             send_key(scan, SCANCODE | flags)
 
     @staticmethod
+    def press(*keys: int) -> None:
+        for key in keys:
+            send_key(key, SCANCODE)
+            send_key(key, SCANCODE | KEY_UP)
+
+    @staticmethod
     def type(text: str) -> None:
         for letter in text:
             send_key(ord(letter), UNICODE)
@@ -127,6 +133,15 @@ def main() -> None:
 
     game = Program(folder / "HeroesCardsAndDecks.exe", GAME_TITLE, Path(tempfile.mkdtemp()))
     game.screenshot(shots / "game.png")
+    game.activate()
+    game.press(TAB, ENTER)  # «Поход»
+    time.sleep(2)
+    game.screenshot(shots / "heroes.png")
+    game.press(*[TAB] * 5, ENTER)  # мимо четырёх героев на «В поход»
+    time.sleep(4)
+    game.screenshot(shots / "battle.png")
+    run = json.loads(next(game.log.rglob("arcade_run.json")).read_text(encoding="utf-8"))
+    print("Поход начат:", str(run)[:200])
     game.close()
 
     editor = Program(folder / "CardEditor.exe", "Редактор карт - Heroes Cards and Decks", Path(tempfile.mkdtemp()))
@@ -144,7 +159,7 @@ def main() -> None:
     sandbox = Program(folder / "BattleSandbox.exe", "Полигон - Heroes Cards and Decks", Path(tempfile.mkdtemp()))
     sandbox.screenshot(shots / "sandbox.png")
     sandbox.close()
-    print("Архив проверен: все программы открываются, карта создаётся и сохраняется")
+    print("Архив проверен: все программы открываются, поход начинается, карта создаётся и сохраняется")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,29 @@
 {
   "id": "blind",
   "polarity": "negative",
-  "draft": true
+  "count": "stacks",
+  "max_stacks": 5,
+  "effects": [
+    {
+      "trigger": "on_hit",
+      "actions": [
+        {
+          "type": "roll",
+          "chance": 0.5
+        },
+        {
+          "type": "cancel_attack",
+          "on_success": true
+        },
+        {
+          "type": "remove_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "blind",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
 }

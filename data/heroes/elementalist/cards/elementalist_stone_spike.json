@@ -1,0 +1,36 @@
+{
+  "id": "elementalist_stone_spike",
+  "name": "Каменный шип",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "elementalist"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 6,
+          "damage_type": "physical"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "fragile",
+          "stacks": 1
+        },
+        {
+          "type": "charge_orb",
+          "element": "earth"
+        }
+      ]
+    }
+  ]
+}

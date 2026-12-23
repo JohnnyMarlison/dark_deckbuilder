@@ -1,0 +1,10 @@
+{
+  "copies": {
+    "zombie_claw": 4,
+    "zombie_bite": 3,
+    "zombie_stench": 2
+  },
+  "ai": {
+    "type": "chaotic"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "elementalist_ice_arrow",
+  "name": "Ледяная стрела",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "elementalist"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 5,
+          "damage_type": "frost"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "chill",
+          "stacks": 1
+        },
+        {
+          "type": "charge_orb",
+          "element": "frost"
+        }
+      ]
+    }
+  ]
+}

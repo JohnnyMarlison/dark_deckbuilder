@@ -1,0 +1,24 @@
+{
+  "id": "mage_arrow",
+  "name": "Стрела Бездны",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "skeleton_mage"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 8,
+          "damage_type": "ethereal"
+        }
+      ]
+    }
+  ]
+}

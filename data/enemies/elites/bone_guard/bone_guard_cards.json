@@ -1,0 +1,21 @@
+{
+  "ai": {
+    "type": "rotation",
+    "loop": [
+      "guard_cleave",
+      "guard_execute",
+      "guard_shackles",
+      "guard_wall"
+    ],
+    "reactive": [
+      {
+        "if": {
+          "stat": "target.block",
+          "op": ">=",
+          "value": 12
+        },
+        "weight_bonus": "guard_cleave"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "lich_doom",
+  "name": "Луч гибели",
+  "type": "spell",
+  "cost": 3,
+  "pools": [
+    "supreme_lich"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 20,
+          "damage_type": "ethereal"
+        }
+      ]
+    }
+  ]
+}

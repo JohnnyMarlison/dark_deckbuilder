@@ -1,0 +1,24 @@
+{
+  "id": "assassin_reflexes",
+  "name": "Рефлексы убийцы",
+  "type": "defense",
+  "cost": 1,
+  "pools": [
+    "assassin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "reflection",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

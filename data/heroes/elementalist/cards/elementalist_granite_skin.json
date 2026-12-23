@@ -1,0 +1,35 @@
+{
+  "id": "elementalist_granite_skin",
+  "name": "Гранитная кожа",
+  "type": "defense",
+  "cost": 1,
+  "pools": [
+    "elementalist"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 7
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "thorns",
+          "stacks": 2
+        },
+        {
+          "type": "charge_orb",
+          "element": "earth"
+        }
+      ]
+    }
+  ]
+}

@@ -35,13 +35,17 @@ TRIGGERS: Options = (
     ("on_block_lost", "Защита потеряна"),
     ("on_heal", "Здоровье восстановлено"),
     ("on_heal_blocked", "Лечение заблокировано"),
+    ("on_overheal", "Лечение сверх максимума"),
     ("on_status_applied", "Наложен статус"),
     ("on_status_removed", "Снят статус"),
     ("on_status_tick", "Сработал статус в конце хода"),
     ("on_summon", "Появился призыв"),
+    ("on_lethal", "Смертельный удар"),
     ("on_death", "Существо умерло"),
     ("on_revive", "Существо воскресло"),
     ("on_phase_change", "Босс сменил фазу"),
+    ("on_stance_swapped", "Сменён Столп"),
+    ("on_resonance", "Стихийный выброс"),
     ("on_stamina_spent", "Потрачена стамина"),
     ("on_gold_gained", "Получено золото"),
     ("on_loot_chosen", "Выбрана награда"),
@@ -94,7 +98,7 @@ BONUS_STATS: Options = (
     ("cards_played_this_turn", "Сыграно карт за ход"),
 )
 OPERATORS: Options = (("<", "меньше"), ("<=", "не больше"), ("==", "равно"), (">=", "не меньше"), (">", "больше"))
-COUNTERS: Options = (("stances_activated_this_turn", "Столпы Паладина"),)
+COUNTERS: Options = (("stances_activated_this_turn", "Столпы Паладина"), ("elements_charged_this_turn", "Стихии Элементалиста"))
 ANY_NEGATIVE, ALL_NEGATIVE = "any_negative", "all_negative"
 CLEANSE: Options = ((ANY_NEGATIVE, "Случайный отрицательный"), (ALL_NEGATIVE, "Все отрицательные"))
 
@@ -190,6 +194,8 @@ ACTIONS: dict[str, ActionSpec] = {
     "kill": ActionSpec("Убить", (Param("selector", "Кого", "choice", "target", CREATURES),)),
     "swap_stance": ActionSpec("Сменить Столп", (Param("stance_id", "Столп", "choice", "steadfast", STANCES),)),
     "charge_orb": ActionSpec("Зарядить сферу", (Param("element", "Стихия", "choice", "fire", ELEMENTS),)),
+    "spend_orbs": ActionSpec("Потратить все сферы"),
+    "survive": ActionSpec("Пережить смерть"),
     "trigger_combo": ActionSpec("Запустить комбо", (Param("combo_id", "id комбо", "text", ""),)),
     "cancel_attack": ActionSpec("Отменить атаку"),
     "redirect": ActionSpec("Перенаправить удар", (Param("selector", "На кого", "choice", "last_attacker", CREATURES),)),
@@ -225,6 +231,11 @@ CONDITIONS: dict[str, ActionSpec] = {
         Param("cards_played_this_turn", "N", "compare", "multiple_of 4", minimum=1, maximum=50, prefix="multiple_of"),
     )),
     "active_stance": ActionSpec("Активный Столп", (Param("active_stance", "Столп", "choice", "steadfast", STANCES),)),
+    "orbs": ActionSpec("Есть сферы", (
+        Param("orbs", "Стихия", "choice", "fire", ELEMENTS),
+        Param("count", "Не меньше", "compare", ">= 2", minimum=1, maximum=9, prefix=">="),
+    )),
+    "resonance": ActionSpec("Выброс стихии", (Param("resonance", "Стихия", "choice", "fire", ELEMENTS),)),
     "status_applied": ActionSpec("Статус наложен в этом ходу", (
         Param("status_applied_this_turn", "Статус", "status", "burning"),
     )),
@@ -298,7 +309,7 @@ def filter_tags(rule: Any) -> list:
 # В этих событиях эффект принадлежит тому, кто действует, а в остальных — тому, с кем случилось.
 ACTOR_TRIGGERS = frozenset({
     "on_play", "on_draw", "on_discard", "on_exhaust", "on_card_played_by_owner", "on_shuffle", "on_hit", "on_damage_dealt",
-    "on_stamina_spent", "on_gold_gained", "on_loot_chosen", "on_craft", "on_card_upgraded",
+    "on_stamina_spent", "on_gold_gained", "on_loot_chosen", "on_craft", "on_card_upgraded", "on_stance_swapped", "on_resonance",
 })  # fmt: skip
 # Касаются всего поля сразу.
 SHARED_TRIGGERS = frozenset({"on_combat_start", "on_combat_end", "on_round_start", "on_round_end"})
@@ -324,5 +335,7 @@ EXPIRY: Options = (
     ("turn_end", "Весь в конце хода владельца"),
     ("turn_start", "Весь в начале следующего хода владельца"),
 )
+# Что статус делает с новым отрицательным статусом. Каждое срабатывание тратит 1 стак.
+WARDS: Options = (("absorb", "Поглощает"), ("reflect", "Возвращает врагу"))
 # Что значит число рядом со статусом
 COUNTS: Options = (("stacks", "Стаки"), ("turns", "Ходы"))

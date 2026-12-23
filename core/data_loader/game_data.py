@@ -12,25 +12,34 @@ import sys
 from pathlib import Path
 
 from config import data_root
+from core.cards.card import Card
 from core.cards.validator import validate
 from core.data_loader.card_library import CardLibrary
 from core.effects.rules import (
     Location,
     Reaction,
+    check_blocks,
     check_location,
     check_reaction,
     check_status,
     location_from,
+    modifiers_of,
     reaction_from,
 )
-from core.entities.creature import CreatureStats
+from core.effects.vocabulary import STANCES
+from core.entities.ai_patterns import Pattern, check_pattern, pattern_from
+from core.entities.creature import CardCopy, CreatureStats, Loot
+from core.modes.arcade_run import check_campaign
 
 log = logging.getLogger(__name__)
 
 _COLOR = re.compile(r"#[0-9a-f]{6}")
 _CLIPS = ("idle", "attack", "cast", "hit", "block")  # их ждёт visuals/sprites/puppet.py
 _CREATURE_FOLDERS = ("heroes/*", "enemies/*/*")
-_CREATURE_KEYS = {"id", "name", "tags", "skeleton", "max_hp", "stamina", "block"}
+_CREATURE_KEYS = {
+    "id", "name", "tags", "skeleton", "max_hp", "stamina", "block", "gold", "bounty",
+    "abilities", "modifiers", "stance", "orb_slots", "phases",
+}  # fmt: skip
 
 
 class GameData:
@@ -50,6 +59,9 @@ class GameData:
         self.locations = self._load_locations()
         self._check_statuses()
         self._check_cards()
+        self.patterns = self._load_patterns()
+        self.loot = self._load_loot()
+        self.campaign = self._load_campaign()
         for problem in self.problems:
             log.error("data/%s", problem)
 
@@ -89,17 +101,29 @@ class GameData:
                 if set(data) <= {"id", "name"}:
                     continue
                 if self._accept(relative, self._check_creature(data, allowed)):
+                    bounty = data.get("bounty", {})
                     found[data["id"]] = CreatureStats(
                         data["id"], data["name"], frozenset(data["tags"]), data["max_hp"], data["stamina"],
-                        data.get("block", 0), data.get("skeleton", ""),
+                        data.get("block", 0), data.get("skeleton", ""), tuple(data.get("abilities", ())), modifiers_of(data),
+                        data.get("stance", ""), data.get("orb_slots", 0), tuple(data.get("phases", ())), data.get("gold", 0),
+                        (frozenset(bounty.get("tags", ())), bounty.get("percent", 0)),
                     )  # fmt: skip
         return found
 
     def _check_creature(self, data: dict, allowed: dict[str, list[str]]) -> list[str]:
         problems = [f"неизвестное поле «{key}»" for key in data if key not in _CREATURE_KEYS]
-        for key, least in (("max_hp", 1), ("stamina", 1), ("block", 0)):
+        for key, least in (("max_hp", 1), ("stamina", 1), ("block", 0), ("orb_slots", 0), ("gold", 0)):
             if type(data.get(key, 0)) is not int or data.get(key, 0) < least:
                 problems.append(f"{key} должно быть целым числом от {least}")
+        problems += check_blocks({"effects": data.get("abilities", []), "modifiers": data.get("modifiers", [])}, self.library)
+        if data.get("stance", "") not in ("", *dict(STANCES)):
+            problems.append(f"stance: нет Столпа «{data['stance']}»")
+        phases = data.get("phases", [])
+        if not isinstance(phases, list) or not all(type(edge) is int and 0 < edge < 100 for edge in phases):
+            problems.append("phases: проценты здоровья от 1 до 99")
+        bounty = data.get("bounty", {"tags": [], "percent": 0})
+        if not isinstance(bounty, dict) or not isinstance(bounty.get("tags"), list) or type(bounty.get("percent")) is not int:
+            problems.append("bounty: нужны tags и percent")
         tags = data.get("tags")
         if not isinstance(tags, list) or not tags:
             return [*problems, "tags: нужен список тегов"]
@@ -153,6 +177,47 @@ class GameData:
         for card in list(self.cards.values()):
             if not self._accept(self.library.path_of(card.id), validate(card, self.library).errors):
                 self.cards = {key: other for key, other in self.cards.items() if other is not card}
+
+    # --- враги и поход ---
+
+    def _own_cards(self, creature_id: str) -> list[Card]:
+        return [card for card in self.cards.values() if creature_id in card.pools]
+
+    def deck_of(self, enemy: str) -> list[CardCopy]:
+        """Колода врага. Карта, которую он получил в редакторе, попадает в неё сама."""
+        return self.patterns.get(enemy, Pattern()).deck(self._own_cards(enemy))
+
+    def _load_patterns(self) -> dict[str, Pattern]:
+        found = {}
+        for path in sorted(self.root.glob("enemies/*/*/*_cards.json")):
+            relative, data = self._read(path)
+            owner = path.stem.removesuffix("_cards")
+            if data and self._accept(relative, check_pattern(data, {card.id for card in self._own_cards(owner)}, self.library)):
+                found[owner] = pattern_from(data)
+        return found
+
+    def _load_loot(self) -> dict[str, Loot]:
+        found = {}
+        for path in sorted(self.root.glob("enemies/*/*/*_loot.json")):
+            relative, data = self._read(path)
+            gold, cards = data.get("gold"), data.get("cards", [])
+            problems = [f"неизвестное поле «{key}»" for key in data if key not in ("gold", "cards")]
+            if not _is_pair(gold, (int,)) or not 0 <= gold[0] <= gold[1]:
+                problems.append("gold: от скольки и до скольки золота")
+            if not isinstance(cards, list) or not all(card in self.cards for card in cards):
+                problems.append("cards: список существующих карт")
+            if data and self._accept(relative, problems):
+                found[path.stem.removesuffix("_loot")] = Loot(tuple(gold), tuple(cards))
+        return found
+
+    def _load_campaign(self) -> dict:
+        """Состав похода. Без него игра откроется, но в поход не выйти."""
+        path = self.root / "campaign" / "arcade.json"
+        relative, data = self._read(path)
+        ready = {key for key, stats in self.creatures.items() if stats.skeleton and self._own_cards(key)}
+        foes = {key for key in ready if key in self.loot}
+        tiers = {location.tier for location in self.locations.values()}
+        return data if data and self._accept(relative, check_campaign(data, ready, foes, tiers)) else {}
 
 
 def _is_pair(value, kinds=(int, float)) -> bool:

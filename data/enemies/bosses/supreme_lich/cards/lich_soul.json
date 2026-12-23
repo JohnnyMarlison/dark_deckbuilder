@@ -1,0 +1,31 @@
+{
+  "id": "lich_soul",
+  "name": "Похищение души",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "supreme_lich"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 7,
+          "damage_type": "ethereal"
+        },
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 6
+        }
+      ]
+    }
+  ]
+}

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import NamedTuple
 
 from core.cards.card import Card
+from core.effects.rules import Modifier
 from core.protected_int import ProtectedInt
 
 HAND_SIZE = 5
@@ -26,6 +27,21 @@ class CreatureStats:
     stamina: int
     block: int = 0  # с какой Защитой начинает бой
     skeleton: str = ""
+    abilities: tuple[dict, ...] = ()  # врождённые способности, блоки языка эффектов
+    modifiers: tuple[Modifier, ...] = ()  # врождённые поправки
+    stance: str = ""  # с какого Столпа Паладин начинает бой
+    orb_slots: int = 0  # сколько сфер помещается в Призму стихий
+    phases: tuple[int, ...] = ()  # при скольких процентах здоровья босс меняет фазу
+    gold: int = 0  # с каким золотом герой выходит в поход
+    bounty: tuple[frozenset[str], int] = (frozenset(), 0)  # за врагов с этими тегами золота больше на столько процентов
+
+
+@dataclass(frozen=True)
+class Loot:
+    """Что даёт победа над врагом: data/enemies/**/<id>_loot.json."""
+
+    gold: tuple[int, int] = (0, 0)
+    cards: tuple[str, ...] = ()  # трофейные карты
 
 
 @dataclass
@@ -54,6 +70,8 @@ class Snapshot(NamedTuple):
     block: int
     stamina: int
     statuses: dict[str, int]
+    stance: str = ""
+    orbs: tuple[str, ...] = ()
 
 
 @dataclass(eq=False)
@@ -63,6 +81,7 @@ class Creature:
     statuses: dict[str, StatusOn] = field(default_factory=dict)  # в порядке наложения
     flags: dict[str, bool] = field(default_factory=dict)
     stance: str = ""
+    orbs: list[str] = field(default_factory=list)  # сферы Призмы, новая встаёт в конец
     phase: int = 1
     dead: bool = False
     draw_pile: list[CardCopy] = field(default_factory=list)
@@ -75,10 +94,13 @@ class Creature:
     attacks_made: int = 0
     copies_played: dict[str, int] = field(default_factory=dict)  # id карты → сколько раз сыграна
     stances_used: set[str] = field(default_factory=set)
+    elements_used: set[str] = field(default_factory=set)
     last_played: Card | None = None
     last_attacker: Creature | None = None
 
     def __post_init__(self):
+        self.abilities = self.abilities or self.stats.abilities
+        self.stance = self.stats.stance
         self.max_hp = self.stats.max_hp
         self.max_stamina = self.stats.stamina
         self._hp = ProtectedInt(self.max_hp)
@@ -129,7 +151,8 @@ class Creature:
         self.cards_played = self.attacks_made = 0
         self.copies_played.clear()
         self.stances_used.clear()
+        self.elements_used.clear()
 
     def snapshot(self) -> Snapshot:
         statuses = {key: status.stacks for key, status in self.statuses.items()}
-        return Snapshot(self.hp, self.max_hp, self.block, self.stamina, statuses)
+        return Snapshot(self.hp, self.max_hp, self.block, self.stamina, statuses, self.stance, tuple(self.orbs))

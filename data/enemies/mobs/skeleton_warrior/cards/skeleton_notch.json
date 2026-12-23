@@ -1,0 +1,32 @@
+{
+  "id": "skeleton_notch",
+  "name": "Зазубренный клинок",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "skeleton_warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 9,
+          "damage_type": "physical"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "bleed",
+          "stacks": 2
+        }
+      ]
+    }
+  ]
+}

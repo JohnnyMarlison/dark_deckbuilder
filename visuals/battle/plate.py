@@ -9,6 +9,7 @@ import pygame
 
 from core.effects.rules import StatusRules
 from core.entities.creature import Snapshot
+from core.locale import tr
 from engine import theme
 
 BAR = (280, 26)
@@ -21,7 +22,7 @@ def draw_plate(surface: pygame.Surface, center: tuple[int, int], name: str, show
                statuses: Mapping[str, StatusRules]) -> list[tuple[pygame.Rect, str]]:  # fmt: skip
     """center — середина полосы здоровья, trail — сколько здоровья было до удара.
 
-    Возвращает, где на экране лежит каждый статус, чтобы показать подсказку.
+    Возвращает, где на экране лежит каждый статус, чтобы показать подсказку. Столп лежит там же с ключом «stance.<id>».
     """
     bar = pygame.Rect(0, 0, *BAR)
     bar.center = center
@@ -42,12 +43,14 @@ def draw_plate(surface: pygame.Surface, center: tuple[int, int], name: str, show
         theme.draw_centered(
             surface, theme.rhombus(16, theme.GOLD_BRIGHT), (bar.centerx + (index - (shown.stamina - 1) / 2) * 19, bar.bottom + 15)
         )
-    return _draw_statuses(surface, bar.centerx, bar.bottom + 30, shown.statuses, statuses)
+    return _draw_statuses(surface, bar.centerx, bar.bottom + 30, shown, statuses)
 
 
-def _draw_statuses(surface: pygame.Surface, x: int, top: int, active: Mapping[str, int], rules: Mapping[str, StatusRules]):
-    chips = [
-        (status, _chip(f"{rules[status].name} {stacks}", _HARM if rules[status].negative else _HELP)) for status, stacks in active.items()
+def _draw_statuses(surface: pygame.Surface, x: int, top: int, shown: Snapshot, rules: Mapping[str, StatusRules]):
+    chips = [(f"stance.{shown.stance}", _chip(tr(f"stance.{shown.stance}"), theme.GOLD))] if shown.stance else []
+    chips += [
+        (status, _chip(f"{rules[status].name} {stacks}", _HARM if rules[status].negative else _HELP))
+        for status, stacks in shown.statuses.items()
     ]
     places, row, width = [], [], 0
     for status, chip in [*chips, ("", None)]:

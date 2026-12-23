@@ -1,0 +1,23 @@
+{
+  "id": "lich_barrier",
+  "name": "Барьер некромантии",
+  "type": "defense",
+  "cost": 1,
+  "pools": [
+    "supreme_lich"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 13
+        }
+      ]
+    }
+  ]
+}

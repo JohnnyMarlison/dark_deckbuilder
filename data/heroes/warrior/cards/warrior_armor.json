@@ -15,7 +15,7 @@
           "target": {
             "selector": "self"
           },
-          "amount": 6
+          "amount": 3
         },
         {
           "type": "draw",

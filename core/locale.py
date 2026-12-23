@@ -53,6 +53,11 @@ def _current() -> Locale:
     return Locale(data_root())
 
 
+def listed(prefix: str) -> list[str]:
+    """Все тексты с ключами «prefix.…» по порядку."""
+    return [text for key, text in _current().texts.items() if key.startswith(f"{prefix}.")]
+
+
 def tr(key: str, **values) -> str:
     """Текст интерфейса на языке игры."""
     return _current()(key, **values)

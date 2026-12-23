@@ -1,0 +1,24 @@
+{
+  "id": "king_club",
+  "name": "Сокрушение дубиной",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "goblin_king"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 8,
+          "damage_type": "physical"
+        }
+      ]
+    }
+  ]
+}

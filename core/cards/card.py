@@ -6,7 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 
 _BLOCK_ORDER = ("trigger", "target", "condition", "actions", "limit", "priority")
-_FIELDS = ("id", "name", "type", "cost", "pools", "description", "exhaust", "limit", "effects")
+_FIELDS = ("id", "name", "type", "cost", "pools", "description", "exhaust", "limit", "requires", "modifiers", "effects")
 
 
 @dataclass
@@ -20,6 +20,8 @@ class Card:
     exhaust: bool = False
     per_turn: int = 0  # 0 — играть можно сколько угодно раз за ход
     effects: list[dict] = field(default_factory=list)  # блоки языка эффектов
+    requires: dict | None = None  # без этого условия карту не сыграть
+    modifiers: list[dict] = field(default_factory=list)  # когда меняется цена самой карты
     extra: dict = field(default_factory=dict)  # незнакомые поля: сохраняем как есть
 
     @classmethod
@@ -33,6 +35,8 @@ class Card:
         for name in ("name", "type", "description"):
             if not isinstance(data.get(name, ""), str):
                 raise ValueError(f"{name} должно быть строкой")
+        if not isinstance(data.get("requires", {}), dict) or not isinstance(data.get("modifiers", []), list):
+            raise ValueError("requires должно быть объектом, modifiers — списком")
         for block in effects:
             actions = block.get("actions") if isinstance(block, dict) else None
             if not isinstance(actions, list) or not all(isinstance(action, dict) for action in actions):
@@ -48,8 +52,15 @@ class Card:
             exhaust=data.get("exhaust", False),
             per_turn=limit.get("per_turn", 0),
             effects=deepcopy(effects),
+            requires=deepcopy(data.get("requires")),
+            modifiers=deepcopy(data.get("modifiers", [])),
             extra=deepcopy(extra),
         )
+
+    @property
+    def elements(self) -> set[str]:
+        """Какие сферы Призмы заряжает карта."""
+        return {action["element"] for block in self.effects for action in block["actions"] if action.get("type") == "charge_orb"}
 
     def to_dict(self) -> dict:
         data: dict = {"id": self.id, "name": self.name, "type": self.type, "cost": self.cost, "pools": list(self.pools)}
@@ -59,6 +70,10 @@ class Card:
             data["exhaust"] = True
         if self.per_turn:
             data["limit"] = {"per_turn": self.per_turn}
+        if self.requires:
+            data["requires"] = self.requires
+        if self.modifiers:
+            data["modifiers"] = self.modifiers
         # Порядок полей постоянный: правка в редакторе не перемешивает файл.
         effects = [{key: block[key] for key in (*_BLOCK_ORDER, *block) if key in block} for block in self.effects]
         return deepcopy({**data, "effects": effects, **self.extra})

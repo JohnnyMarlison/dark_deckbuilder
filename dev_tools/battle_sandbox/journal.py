@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from core.combat.events import IMMUNE, MISSED, REACTION, UNSUPPORTED, Event
+from core.combat.events import IMMUNE, MISSED, ORB, REACTION, SURVIVED, UNSUPPORTED, Event
 from core.data_loader.game_data import GameData
 from core.effects import vocabulary as words
+from core.locale import tr
 
 
 def cause_of(event: Event, data: GameData) -> str:
@@ -54,5 +55,10 @@ _WORDS = {
     MISSED: lambda event, who, _: f"Промах по цели «{who}»",
     IMMUNE: lambda event, who, data: f"{who}: {data.statuses[event.status].name} не действует",
     REACTION: lambda event, who, data: f"Реакция «{data.reactions[event.status].name}»",
+    "on_stance_swapped": lambda event, who, _: f"{who}: {tr(f'stance.{event.status}')}",
+    "on_resonance": lambda event, who, _: f"{who}: {tr(f'resonance.{event.status}').lower()}",
+    "on_phase_change": lambda event, who, _: f"{who}: фаза {event.amount}",
+    SURVIVED: lambda event, who, _: f"{who} переживает смертельный удар",
+    ORB: lambda event, who, _: f"{who}: сфера «{tr(f'element.{event.status}')}»",
     UNSUPPORTED: lambda event, who, _: f"Пока не работает: {words.ACTIONS[event.status].label}",
 }

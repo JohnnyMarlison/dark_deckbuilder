@@ -1,0 +1,54 @@
+{
+  "id": "paladin_prayer",
+  "name": "Молитва Света",
+  "type": "heal",
+  "cost": 1,
+  "pools": [
+    "paladin"
+  ],
+  "description": "Восстанавливает 6 здоровья, а под Столпом Воздаяния наносит 6 урона светом. Добирает 1 карту.",
+  "effects": [
+    {
+      "trigger": "on_play",
+      "condition": {
+        "not": {
+          "active_stance": "retribution"
+        }
+      },
+      "actions": [
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "condition": {
+        "active_stance": "retribution"
+      },
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 6,
+          "damage_type": "holy"
+        }
+      ]
+    },
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

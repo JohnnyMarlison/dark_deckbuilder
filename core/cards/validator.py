@@ -7,7 +7,8 @@ from typing import TYPE_CHECKING
 
 from core.cards.card import Card
 from core.effects import vocabulary as words
-from core.effects.checks import ID_PATTERN, check_block
+from core.effects.checks import ID_PATTERN, check_block, check_condition
+from core.effects.rules import check_modifier
 
 if TYPE_CHECKING:
     from core.data_loader.card_library import CardLibrary
@@ -43,6 +44,12 @@ def validate(card: Card, library: CardLibrary) -> Report:
         report.warnings.append(f"Такое же название у карты {twin.id}")
     if not card.pools:
         report.warnings.append("Карты нет ни в одном пуле: игрок её не встретит")
+    if card.requires:
+        errors += [f"requires: {problem}" for problem in check_condition(card.requires, library)]
+    for modifier in card.modifiers:
+        errors += [f"modifiers: {problem}" for problem in check_modifier(modifier, library)]
+        if isinstance(modifier, dict) and modifier.get("what") != words.FLAT_MODIFIED:
+            errors.append(f"modifiers: у карты меняется только {words.FLAT_MODIFIED}")
     if not card.effects:
         errors.append("Нет ни одного эффекта")
     for number, block in enumerate(card.effects, 1):

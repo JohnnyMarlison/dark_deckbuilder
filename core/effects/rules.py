@@ -13,10 +13,8 @@ from core.effects.checks import ID_PATTERN, Names, check_actions, check_block, c
 
 _MODIFIER_KEYS = {"what", "percent", "amount", "per_stack", "crit", "additive", "once", "condition"}
 _TRAIT_KEYS = {"tags", "except_tags", "immune", "heals_from", "always", "max_hp_percent"}
-_STATUS_KEYS = {
-    "id", "polarity", "tags", "count", "max_stacks", "expires", "on_apply", "tick", "on_remove", "effects", "modifiers", "forbids", "draft",
-}  # fmt: skip
-_STATUS_RULES = ("on_apply", "tick", "on_remove", "effects", "modifiers", "forbids")
+_STATUS_RULES = ("on_apply", "tick", "on_remove", "effects", "modifiers", "forbids", "ward")
+_STATUS_KEYS = {"id", "polarity", "tags", "count", "max_stacks", "expires", "draft", *_STATUS_RULES}
 _REACTION_KEYS = {"id", "with", "effects", "modifiers"}
 _LOCATION_KEYS = {"id", "tier", "effects", "modifiers", "traits"}
 
@@ -53,6 +51,7 @@ class StatusRules:
     effects: tuple[dict, ...]
     modifiers: tuple[Modifier, ...]
     forbids: str  # карты этого типа владелец не может сыграть
+    ward: str  # absorb или reflect: что он делает с новым отрицательным статусом
 
     @property
     def instant(self) -> bool:
@@ -100,7 +99,7 @@ class Location:
     visual: dict = field(default_factory=dict, compare=False)
 
 
-def _modifiers(data: dict) -> tuple[Modifier, ...]:
+def modifiers_of(data: dict) -> tuple[Modifier, ...]:
     return tuple(Modifier(**modifier) for modifier in data.get("modifiers", ()))
 
 
@@ -121,15 +120,16 @@ def status_from(data: dict, text) -> StatusRules:
         tick_on=tick.get("trigger", ""),
         tick=tuple(tick.get("actions", ())),
         effects=tuple(data.get("effects", ())),
-        modifiers=_modifiers(data),
+        modifiers=modifiers_of(data),
         forbids=data.get("forbids", ""),
+        ward=data.get("ward", ""),
     )
 
 
 def reaction_from(data: dict, text) -> Reaction:
     key = f"reaction.{data['id']}"
     return Reaction(
-        data["id"], text(f"{key}.name"), text(f"{key}.about"), tuple(data["with"]), tuple(data.get("effects", ())), _modifiers(data)
+        data["id"], text(f"{key}.name"), text(f"{key}.about"), tuple(data["with"]), tuple(data.get("effects", ())), modifiers_of(data)
     )
 
 
@@ -153,7 +153,7 @@ def location_from(data: dict, visual: dict, text) -> Location:
         bonus=text(f"{key}.bonus"),
         tier=data["tier"],
         effects=tuple(data.get("effects", ())),
-        modifiers=_modifiers(data),
+        modifiers=modifiers_of(data),
         traits=traits,
         visual=visual,
     )
@@ -176,7 +176,8 @@ def _listed(data: dict, key: str) -> list:
     return value if isinstance(value, list) else [value]
 
 
-def _check_blocks(data: dict, names: Names) -> list[str]:
+def check_blocks(data: dict, names: Names) -> list[str]:
+    """Поля effects и modifiers: у статусов, реакций, локаций и существ они устроены одинаково."""
     problems = [
         f"эффект {number}: {text}" for number, block in enumerate(_listed(data, "effects"), 1) for text in check_block(block, names)
     ]
@@ -219,7 +220,7 @@ def check_status(data: Any, names: Names) -> list[str]:
         problems.append("polarity: negative или positive")
     if type(data.get("max_stacks", 1)) is not int or data.get("max_stacks", 1) < 1:
         problems.append("max_stacks должно быть целым числом от 1")
-    for key, allowed in (("expires", words.EXPIRY), ("count", words.COUNTS), ("forbids", words.CARD_TYPES)):
+    for key, allowed in (("expires", words.EXPIRY), ("count", words.COUNTS), ("forbids", words.CARD_TYPES), ("ward", words.WARDS)):
         if key in data and data[key] not in dict(allowed):
             problems.append(f"{key}: неизвестное значение «{data[key]}»")
     for key in ("on_apply", "on_remove"):
@@ -232,7 +233,7 @@ def check_status(data: Any, names: Names) -> list[str]:
         problems.append(f"статус с expires: {words.INSTANT} живёт одно мгновение, ему подходит только on_apply")
     if data.get("draft", False) is has_rules:
         problems.append("нужны либо правила (on_apply, tick, effects, modifiers…), либо draft: true")
-    return problems + _check_blocks(data, names)
+    return problems + check_blocks(data, names)
 
 
 def check_reaction(data: Any, names: Names) -> list[str]:
@@ -243,7 +244,7 @@ def check_reaction(data: Any, names: Names) -> list[str]:
         problems.append("with: нужны хотя бы два разных статуса")
     if not data.get("effects") and not data.get("modifiers"):
         problems.append("нет ни эффектов, ни модификаторов")
-    return problems + _check_statuses(data, "with", names) + _check_blocks(data, names)
+    return problems + _check_statuses(data, "with", names) + check_blocks(data, names)
 
 
 def _favours_tags(node: Any) -> bool:
@@ -271,4 +272,4 @@ def check_location(data: Any, names: Names) -> list[str]:
             if type(trait.get("max_hp_percent", 0)) is not int:
                 found.append("max_hp_percent должно быть целым числом")
         problems += [f"черта {number}: {text}" for text in found]
-    return problems + _check_blocks(data, names)
+    return problems + check_blocks(data, names)

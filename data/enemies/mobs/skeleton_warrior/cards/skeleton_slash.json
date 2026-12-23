@@ -1,0 +1,24 @@
+{
+  "id": "skeleton_slash",
+  "name": "Ржавый меч",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "skeleton_warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 7,
+          "damage_type": "physical"
+        }
+      ]
+    }
+  ]
+}

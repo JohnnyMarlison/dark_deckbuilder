@@ -1,0 +1,32 @@
+{
+  "id": "thief_steal",
+  "name": "Кража сил",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "thief"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 6,
+          "damage_type": "physical"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "weak",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

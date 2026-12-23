@@ -1,0 +1,24 @@
+{
+  "id": "king_cry",
+  "name": "Боевой клич",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "goblin_king"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "rage",
+          "stacks": 2
+        }
+      ]
+    }
+  ]
+}

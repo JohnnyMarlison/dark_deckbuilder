@@ -1,0 +1,32 @@
+{
+  "id": "mage_black_flame",
+  "name": "Чёрное пламя",
+  "type": "spell",
+  "cost": 2,
+  "pools": [
+    "skeleton_mage"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 8,
+          "damage_type": "fire"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "burning",
+          "stacks": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "paladin_seal",
+  "name": "Печать равновесия",
+  "type": "spell",
+  "cost": 0,
+  "pools": [
+    "paladin"
+  ],
+  "exhaust": true,
+  "effects": [
+    {
+      "trigger": "on_play",
+      "condition": {
+        "count_distinct": "stances_activated_this_turn",
+        "op": ">=",
+        "value": 2
+      },
+      "actions": [
+        {
+          "type": "gain_stamina",
+          "amount": 1
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "grace",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

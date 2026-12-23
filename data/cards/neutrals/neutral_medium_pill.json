@@ -1,0 +1,25 @@
+{
+  "id": "neutral_medium_pill",
+  "name": "Средняя пилюля силы",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "neutrals"
+  ],
+  "exhaust": true,
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_stamina",
+          "amount": 2
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

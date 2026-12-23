@@ -80,6 +80,15 @@ class StorageManager:
                 self._set_aside(candidate, "corrupt")
         return None
 
+    def delete(self, name: str) -> None:
+        """Забывает сохранение вместе с прошлой версией."""
+        path = self._path(name)
+        for file in (path, self._backup(path)):
+            try:
+                file.unlink(missing_ok=True)
+            except OSError as error:
+                log.error("Не удалось удалить %s: %s", file, error)
+
     @staticmethod
     def _backup(path: Path) -> Path:
         return path.with_name(path.name + ".bak")

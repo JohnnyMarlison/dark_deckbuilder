@@ -1,0 +1,23 @@
+{
+  "id": "neutral_medium_heal",
+  "name": "Среднее зелье исцеления",
+  "type": "heal",
+  "cost": 1,
+  "pools": [
+    "neutrals"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 6
+        }
+      ]
+    }
+  ]
+}

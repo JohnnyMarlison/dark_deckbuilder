@@ -1,0 +1,10 @@
+{
+  "copies": {
+    "skeleton_slash": 4,
+    "skeleton_notch": 3,
+    "skeleton_shield": 3
+  },
+  "ai": {
+    "type": "chaotic"
+  }
+}

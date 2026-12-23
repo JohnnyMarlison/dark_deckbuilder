@@ -1,0 +1,32 @@
+{
+  "id": "assassin_regroup",
+  "name": "Перегруппировка",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "assassin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "discard",
+          "count": 1,
+          "selector": "random"
+        },
+        {
+          "type": "remove_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "any_negative"
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

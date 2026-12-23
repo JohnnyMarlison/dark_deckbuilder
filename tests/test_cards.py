@@ -132,7 +132,7 @@ def test_card_moves_with_its_first_owner(library):
 
 def test_unknown_fields_survive_editing(library):
     path = library.root / "cards" / "neutrals" / "old.json"
-    path.parent.mkdir(parents=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     data = {"id": "old", "name": "Старая", "type": "spell", "cost": 0, "pools": ["neutrals"], "effects": [], "author": "Джонни"}
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     library.reload()
@@ -142,12 +142,13 @@ def test_unknown_fields_survive_editing(library):
 
 def test_broken_files_are_reported_not_fatal(library):
     folder = library.root / "cards" / "neutrals"
-    folder.mkdir(parents=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    known = len(library.cards)
     (folder / "a.json").write_text("{", encoding="utf-8")
     (folder / "b.json").write_text('{"id": "b", "effects": [5]}', encoding="utf-8")
     (folder / "c.json").write_text('{"id": "warrior_sword"}', encoding="utf-8")
     library.reload()
-    assert len(library.problems) == 3 and len(library.cards) == 12
+    assert len(library.problems) == 3 and len(library.cards) == known
     assert CardLibrary(library.root / "missing").problems
 
 

@@ -1,0 +1,32 @@
+{
+  "id": "assassin_poisoner",
+  "name": "Знаток ядов",
+  "type": "attack",
+  "cost": 1,
+  "pools": [
+    "assassin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 4,
+          "damage_type": "physical"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "poison",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

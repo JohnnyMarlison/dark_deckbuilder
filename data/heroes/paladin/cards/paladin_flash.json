@@ -1,0 +1,32 @@
+{
+  "id": "paladin_flash",
+  "name": "Ослепляющая вспышка",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "paladin"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 5,
+          "damage_type": "holy"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "blind",
+          "stacks": 2
+        }
+      ]
+    }
+  ]
+}

@@ -47,12 +47,24 @@ def describe(card: Card, library: CardLibrary) -> str:
     """Свой текст карты, а если его нет — собранный из эффектов."""
     if card.description:
         return card.description
-    parts = [_block(block, library) for block in card.effects]
+    parts = [f"{_need(card.requires, library)}."] if card.requires else []
+    parts += [_block(block, library) for block in card.effects]
+    for modifier in card.modifiers:
+        amount = modifier["amount"]
+        when = f", {_lower(_condition(modifier['condition'], library))}" if modifier.get("condition") else ""
+        parts.append(f"{'Дешевле' if amount < 0 else 'Дороже'} на {abs(amount)}{when}.")
     if card.per_turn:
         parts.append(f"Не более {card.per_turn} {plural(card.per_turn, 'раза', 'раз', 'раз')} за ход.")
     if card.exhaust:
         parts.append("Сжигается.")
     return " ".join(part for part in parts if part)
+
+
+def _need(condition: dict, library: CardLibrary) -> str:
+    """Условие розыгрыша. Самое частое — запас Защиты — говорим короче."""
+    if condition.get("stat") == "self.block" and condition.get("op") == ">=":
+        return f"Нужно {condition['value']} Защиты"
+    return f"Можно сыграть, {_lower(_condition(condition, library))}"
 
 
 def plural(number: Any, one: str, few: str, many: str) -> str:
@@ -87,7 +99,9 @@ def _lower(text: str) -> str:
 
 
 def _accusative(name: str) -> str:
-    """Глубокая рана → Глубокую рану. Остальные названия статусов не меняются."""
+    """Глубокая рана → Глубокую рану, Концентрация → Концентрацию. Остальные названия статусов не меняются."""
+    if name.endswith("ия"):
+        return name[:-1] + "ю"
     if not name.endswith("а"):
         return name
     return re.sub(r"ая\b", "ую", name)[:-1] + "у"
@@ -248,6 +262,8 @@ _WRITERS = {
     "kill": lambda action, *_: f"Убивает: {_lower(words.label_of(words.CREATURES, action.get('selector')))}",
     "swap_stance": lambda action, *_: f"Переводит под Столп {_STANCE.get(action.get('stance_id'), '')}",
     "charge_orb": lambda action, *_: f"Заряжает сферу {_ELEMENT.get(action.get('element'), '')}",
+    "spend_orbs": lambda *_: "Тратит все сферы",
+    "survive": lambda *_: "Спасает от смертельного удара",
     "trigger_combo": lambda action, *_: f"Запускает комбо «{action.get('combo_id') or '…'}»",
     "cancel_attack": lambda *_: "Отменяет атаку",
     "redirect": lambda action, *_: f"Перенаправляет удар: {_lower(words.label_of(words.CREATURES, action.get('selector')))}",
@@ -285,6 +301,15 @@ def _condition(condition: dict, library: CardLibrary) -> str:
         return f"Если тип урона — {_lower(words.label_of(words.DAMAGE_TYPES, condition['source']))}"
     if kind == "phase":
         return f"В {condition['phase']}-й фазе босса"
+    if kind == "orbs":
+        return f"Если в Призме есть сферы {_ELEMENT.get(condition['orbs'], '')}: {str(condition['count']).split()[-1]}+"
+    if kind == "resonance":
+        return f"При выбросе {_ELEMENT.get(condition['resonance'], '')}"
+    if kind == "distinct" and condition.get("op") == ">=":
+        stances, least = condition["count_distinct"].startswith("stances"), condition.get("value")
+        if stances and least == 1:
+            return "Если за ход Столп менялся"
+        return f"Если за ход вы опирались на {least}+ Столпа" if stances else f"Если за ход собраны {least}+ разные стихии"
     if kind == "distinct":
         op = words.label_of(words.OPERATORS, condition.get("op"))
         return f"Если разных за ход ({_lower(words.label_of(words.COUNTERS, condition['count_distinct']))}) {op} {condition.get('value')}"

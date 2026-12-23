@@ -1,0 +1,32 @@
+{
+  "id": "zombie_stench",
+  "name": "Чумное зловоние",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "zombie"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "poison",
+          "stacks": 1
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "fragile",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

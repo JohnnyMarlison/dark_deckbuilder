@@ -1,0 +1,8 @@
+{
+  "id": "reflection",
+  "polarity": "positive",
+  "count": "stacks",
+  "max_stacks": 3,
+  "expires": "turn_start",
+  "ward": "reflect"
+}

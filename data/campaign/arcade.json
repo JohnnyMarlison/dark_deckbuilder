@@ -1,0 +1,23 @@
+{
+  "heroes": ["warrior", "elementalist", "paladin", "assassin"],
+  "rest_percent": 30,
+  "boss_heal_percent": 35,
+  "offer": 3,
+  "chapters": [
+    {
+      "tier": 3,
+      "hp_percent": 100,
+      "levels": [["goblin", "thief"], ["skeleton_warrior", "zombie", "thief"], ["goblin_king"]]
+    },
+    {
+      "tier": 2,
+      "hp_percent": 110,
+      "levels": [["skeleton_warrior", "zombie", "thief"], ["bone_guard", "skeleton_mage"], ["dark_knight"]]
+    },
+    {
+      "tier": 1,
+      "hp_percent": 120,
+      "levels": [["zombie", "skeleton_warrior", "goblin"], ["skeleton_mage", "bone_guard"], ["supreme_lich"]]
+    }
+  ]
+}

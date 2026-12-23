@@ -1,0 +1,25 @@
+{
+  "id": "neutral_piercing_strike",
+  "name": "Пронзающий удар",
+  "type": "attack",
+  "cost": 3,
+  "pools": [
+    "neutrals"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 11,
+          "damage_type": "physical",
+          "pierce": true
+        }
+      ]
+    }
+  ]
+}

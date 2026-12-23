@@ -60,8 +60,9 @@ def test_window_is_smaller_than_desktop(player):
 
 
 def test_disabled_items_do_nothing(player):
-    player.press("Поход")
-    assert player.screen == "MainMenuView" and player.engine.view.modal is None
+    for item in ("Экспедиция", "Кодекс"):
+        player.press(item)
+        assert player.screen == "MainMenuView" and player.engine.view.modal is None
 
 
 def test_exit_needs_confirmation(player):

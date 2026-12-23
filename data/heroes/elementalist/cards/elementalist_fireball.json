@@ -1,0 +1,36 @@
+{
+  "id": "elementalist_fireball",
+  "name": "Огненный шар",
+  "type": "spell",
+  "cost": 1,
+  "pools": [
+    "elementalist"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 7,
+          "damage_type": "fire"
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "target"
+          },
+          "status": "burning",
+          "stacks": 2
+        },
+        {
+          "type": "charge_orb",
+          "element": "fire"
+        }
+      ]
+    }
+  ]
+}

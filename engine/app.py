@@ -70,6 +70,10 @@ class Engine:
         if len(self._views) > 1:
             self._views.pop()
 
+    def replace_view(self, view: Screen) -> None:
+        """Меняет верхний экран: «Назад» с нового ведёт туда же, куда вело со старого."""
+        self._views[-1] = view
+
     def quit(self) -> None:
         self.running = False
 

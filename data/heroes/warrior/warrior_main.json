@@ -8,5 +8,31 @@
   "skeleton": "humanoid",
   "max_hp": 90,
   "stamina": 4,
-  "block": 10
+  "block": 10,
+  "gold": 100,
+  "abilities": [
+    {
+      "trigger": "on_combat_start",
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "undying",
+          "stacks": 1
+        }
+      ]
+    }
+  ],
+  "modifiers": [
+    {
+      "what": "damage_dealt",
+      "percent": 100,
+      "condition": {
+        "has_tag": "undead",
+        "on": "target"
+      }
+    }
+  ]
 }

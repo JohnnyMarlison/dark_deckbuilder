@@ -1,0 +1,8 @@
+{
+  "copies": {
+    "goblin_stab": 4
+  },
+  "ai": {
+    "type": "chaotic"
+  }
+}

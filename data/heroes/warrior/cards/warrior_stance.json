@@ -15,7 +15,7 @@
           "target": {
             "selector": "self"
           },
-          "amount": 8
+          "amount": 4
         },
         {
           "type": "apply_status",
