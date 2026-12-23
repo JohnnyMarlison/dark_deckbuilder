@@ -1,0 +1,35 @@
+name: Сборка для Windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "**.py"
+      - "data/**"
+      - "assets/**"
+      - "requirements*.txt"
+      - ".github/workflows/windows-build.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest pillow
+      - name: Тесты
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -q 2>&1 | tee tests.log || {
+            tail -c 3500 tests.log | python -c "import sys; print('::error::' + sys.stdin.read().replace('%','%25').replace('\r','').replace('\n','%0A'))"
+            exit 1
+          }
