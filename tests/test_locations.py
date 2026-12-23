@@ -82,6 +82,25 @@ def test_ruined_courtyard(data):
     assert field.hero.stacks("thorns") == 2 and field.enemy.stacks("thorns") == 0
 
 
+def test_ruined_courtyard_favours_marauders(data):
+    """У гоблинов и орков Шипы от обломков не кончаются, у остальных спадают после первого раунда."""
+    field = Field(data, "ruined_courtyard", fighter("human"), fighter("orc"))
+    for _ in range(3):
+        field.end_turn()
+        assert field.enemy.stacks("thorns") == 2
+        field.end_turn()
+        assert field.hero.stacks("thorns") == 0 and field.enemy.stacks("thorns") == 2
+    field.use(field.hero, hit(20))
+    assert field.hero.hp == 94  # обратно 30%
+
+
+def test_every_location_has_a_bonus(data):
+    for location in data.locations.values():
+        first, *rest = location.bonus.split(":")[0].split(" и ")
+        named = {data.text(f"tag.{tag}") for tag in data.tags}
+        assert {first, *rest} <= named, location.id
+
+
 def test_ruined_coliseum(data):
     field = Field(data, "ruined_coliseum", fighter("human", "warrior"))
     probe = CardCopy(card(cost=2))

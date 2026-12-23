@@ -231,12 +231,21 @@ def check_reaction(data: Any, names: Names) -> list[str]:
     return problems + _check_statuses(data, "with", names) + _check_blocks(data, names)
 
 
+def _favours_tags(node: Any) -> bool:
+    """Есть ли в правилах локации хоть что-то, что зависит от тега существа."""
+    if isinstance(node, dict):
+        return any((key in ("has_tag", "has_tag_any", "tags") and value) or _favours_tags(value) for key, value in node.items())
+    return isinstance(node, list) and any(map(_favours_tags, node))
+
+
 def check_location(data: Any, names: Names) -> list[str]:
     problems = _check_keys(data, _LOCATION_KEYS)
     if not isinstance(data, dict):
         return problems
     if data.get("tier") not in (1, 2, 3):
         problems.append("tier: 1, 2 или 3")
+    if not _favours_tags(data):
+        problems.append("нужен бонус для существ с определёнными тегами: он есть у каждой локации")
     for number, trait in enumerate(_listed(data, "traits"), 1):
         found = _check_keys(trait, _TRAIT_KEYS)
         if isinstance(trait, dict):

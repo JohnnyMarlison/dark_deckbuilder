@@ -14,6 +14,31 @@
           "stacks": 2
         }
       ]
+    },
+    {
+      "trigger": "on_turn_start",
+      "condition": {
+        "any": [
+          {
+            "has_tag": "goblin",
+            "on": "self"
+          },
+          {
+            "has_tag": "orc",
+            "on": "self"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "thorns",
+          "stacks": 2
+        }
+      ]
     }
   ],
   "modifiers": [

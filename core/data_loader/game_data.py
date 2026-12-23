@@ -68,7 +68,7 @@ class GameData:
         return not problems
 
     def _untranslated(self, prefix: str, fields: tuple[str, ...]) -> list[str]:
-        return [f"в locales/ru.json нет «{prefix}.{name}»" for name in fields if f"{prefix}.{name}" not in self.text]
+        return [f"в locales/ru.json нет «{prefix}.{name}»" for name in fields if not self.text.texts.get(f"{prefix}.{name}")]
 
     def _load_skeletons(self) -> dict[str, dict]:
         """Архетипы скелетов: кости и клипы. Как они двигаются, решает visuals/skeletons/."""

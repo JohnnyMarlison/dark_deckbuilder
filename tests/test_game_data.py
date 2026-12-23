@@ -30,6 +30,7 @@ def test_real_data_is_clean(data):
     ("effects/poison/poison_effect.json", lambda d: d.update(color="green"), "неизвестное поле «color»"),
     ("effects/poison/poison_interaction.json", lambda d: d["reactions"][0].update({"with": ["poison", "honey"]}), "honey"),
     ("locations/ice_crown/ice_crown_rules.json", lambda d: d.update(id="ice"), "id должен совпадать с папкой"),
+    ("locations/obsidian_citadel/obsidian_citadel_rules.json", lambda d: d.pop("traits"), "нужен бонус"),
     ("locations/ice_crown/ice_crown_visual.json", lambda d: d.update(sky=["blue"]), "sky: нужны два цвета"),
     ("locations/ice_crown/ice_crown_visual.json", lambda d: d["layers"].append({"kind": "moon"}), "у «moon» нужны kind и color"),
     ("enemies/mobs/goblin/goblin_main.json", lambda d: d.update(max_hp=0), "max_hp должно быть целым числом от 1"),
@@ -41,6 +42,13 @@ def test_broken_file_is_reported(root, path, change, expected):
     found = GameData(root)
     assert any(problem.startswith(path) and expected in problem for problem in found.problems), found.problems
     assert found.statuses["burning"] and found.locations["sand_tomb"] and found.cards["warrior_helm"]
+
+
+def test_location_needs_a_bonus_text(root):
+    edit(root / "locales" / "ru.json", lambda d: d["location"]["ice_crown"].update(bonus=""))
+    found = GameData(root)
+    assert "ice_crown" not in found.locations
+    assert any("location.ice_crown.bonus" in problem for problem in found.problems)
 
 
 def test_unreadable_and_missing_files(root):
