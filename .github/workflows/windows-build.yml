@@ -57,7 +57,7 @@ jobs:
           import base64, io, pathlib
           from PIL import Image
           for path in sorted(pathlib.Path("shots").glob("*.png")):
-              image = Image.open(path).convert("RGB"); size = image.size; image.thumbnail((640, 400))
+              image = Image.open(path).convert("RGB"); size = image.size; image.thumbnail((620, 400) if path.stem == "editor" else (400, 260))
               data = io.BytesIO(); image.save(data, "JPEG", quality=30)
               text = base64.b64encode(data.getvalue()).decode()
               for i in range(0, len(text), 3900):

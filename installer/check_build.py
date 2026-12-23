@@ -2,7 +2,8 @@
 
     python installer/check_build.py [папка для снимков экрана]
 
-Окна управляются сообщениями Windows, как от настоящей клавиатуры.
+Нажатия идут через SendInput, как от настоящей клавиатуры, поэтому во время проверки
+компьютер трогать нельзя.
 """
 
 from __future__ import annotations
@@ -25,15 +26,43 @@ sys.path.insert(0, str(ROOT))
 
 from config import GAME_TITLE
 
-WM_CLOSE, WM_KEYDOWN, WM_KEYUP, WM_CHAR = 0x0010, 0x0100, 0x0101, 0x0102
-CONTROL = (0x11, 0x1D)  # виртуальный код и скан-код
-KEY_N, KEY_S = (0x4E, 0x31), (0x53, 0x1F)
+WM_CLOSE = 0x0010
+KEYBOARD, KEY_UP, UNICODE, SCANCODE = 1, 0x0002, 0x0004, 0x0008  # тип ввода и флаги SendInput
+CONTROL, KEY_N, KEY_S = 0x1D, 0x31, 0x1F  # скан-коды: от раскладки не зависят
 TIMEOUT = 40
+
+
+class KeyInput(ctypes.Structure):
+    _fields_ = (
+        ("code", wintypes.WORD),
+        ("scan", wintypes.WORD),
+        ("flags", wintypes.DWORD),
+        ("time", wintypes.DWORD),
+        ("extra", ctypes.c_size_t),
+    )
+
+
+class _AnyInput(ctypes.Union):
+    _fields_ = (("key", KeyInput), ("size", ctypes.c_byte * 32))  # самый большой вариант — мышь
+
+
+class Input(ctypes.Structure):
+    _fields_ = (("kind", wintypes.DWORD), ("data", _AnyInput))
+
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 user32.FindWindowW.argtypes, user32.FindWindowW.restype = (wintypes.LPCWSTR, wintypes.LPCWSTR), wintypes.HWND
 user32.PostMessageW.argtypes = (wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
 user32.GetWindowRect.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.RECT))
+user32.SetForegroundWindow.argtypes = (wintypes.HWND,)
+user32.GetForegroundWindow.restype = wintypes.HWND
+user32.SendInput.argtypes = (wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int)
+
+
+def send_key(scan: int, flags: int) -> None:
+    event = Input(KEYBOARD, _AnyInput(key=KeyInput(0, scan, flags, 0, 0)))
+    assert user32.SendInput(1, ctypes.byref(event), ctypes.sizeof(Input)) == 1, "Windows не приняла нажатие"
+    time.sleep(0.05)
 
 
 class Program:
@@ -56,23 +85,21 @@ class Program:
             time.sleep(0.2)
         raise AssertionError(f"окно «{title}» не появилось")
 
-    def post(self, message: int, word: int, extra: int) -> None:
-        assert user32.PostMessageW(self.window, message, word, extra)
-        time.sleep(0.05)
+    def activate(self) -> None:
+        user32.SetForegroundWindow(self.window)
+        time.sleep(0.5)
+        assert user32.GetForegroundWindow() == self.window, "окно не удалось сделать активным"
 
-    def key(self, key: tuple[int, int], *, up: bool = False) -> None:
-        code, scan = key
-        self.post(WM_KEYUP if up else WM_KEYDOWN, code, 1 | scan << 16 | (0xC0000000 if up else 0))
+    @staticmethod
+    def ctrl(key: int) -> None:
+        for scan, flags in ((CONTROL, 0), (key, 0), (key, KEY_UP), (CONTROL, KEY_UP)):
+            send_key(scan, SCANCODE | flags)
 
-    def ctrl(self, key: tuple[int, int]) -> None:
-        self.key(CONTROL)
-        self.key(key)
-        self.key(key, up=True)
-        self.key(CONTROL, up=True)
-
-    def type(self, text: str) -> None:
+    @staticmethod
+    def type(text: str) -> None:
         for letter in text:
-            self.post(WM_CHAR, ord(letter), 1)
+            send_key(ord(letter), UNICODE)
+            send_key(ord(letter), UNICODE | KEY_UP)
 
     def screenshot(self, path: Path) -> None:
         rect = wintypes.RECT()
@@ -82,7 +109,7 @@ class Program:
         assert len(image.convert("RGB").resize((160, 90)).getcolors(160 * 90)) > 200, "окно пустое"
 
     def close(self) -> None:
-        self.post(WM_CLOSE, 0, 0)
+        assert user32.PostMessageW(self.window, WM_CLOSE, 0, 0)
         code = self.process.wait(TIMEOUT)
         log = next(self.log.rglob("log.txt")).read_text(encoding="utf-8")
         print(log)
@@ -103,6 +130,7 @@ def main() -> None:
     game.close()
 
     editor = Program(folder / "CardEditor.exe", "Редактор карт - Heroes Cards and Decks", Path(tempfile.mkdtemp()))
+    editor.activate()
     editor.ctrl(KEY_N)
     editor.type("Проверка сборки")
     time.sleep(0.5)
