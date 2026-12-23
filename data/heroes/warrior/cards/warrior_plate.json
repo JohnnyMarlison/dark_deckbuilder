@@ -1,0 +1,28 @@
+{
+  "id": "warrior_plate",
+  "name": "Кованые латы воина",
+  "type": "spell",
+  "cost": 0,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_stamina",
+          "amount": 1
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "zeal",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}

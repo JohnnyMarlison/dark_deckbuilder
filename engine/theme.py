@@ -23,6 +23,7 @@ GOLD: Color = (168, 134, 62)
 GOLD_BRIGHT: Color = (222, 188, 112)
 GOLD_DARK: Color = (88, 70, 38)
 PARCHMENT: Color = (224, 214, 195)
+EMBER: Color = (222, 92, 62)
 ASH: Color = (150, 141, 130)
 ASH_DARK: Color = (92, 86, 86)
 
@@ -38,11 +39,16 @@ def _font(path: str, size: int) -> pygame.font.Font:
 
 
 @lru_cache(maxsize=512)
-def text(string: str, size: int, color: Color, font: str = BODY, wrap: int = 0) -> pygame.Surface:
-    """Готовый текст. wrap — ширина, по которой строки переносятся."""
+def text(string: str, size: int, color: Color, font: str = BODY, wrap: int = 0, centered: bool = True) -> pygame.Surface:
+    """Готовый текст. wrap — ширина, по которой строки переносятся, centered — их выравнивание."""
     face = _font(font, size)
-    face.align = pygame.FONT_CENTER if wrap else pygame.FONT_LEFT
+    face.align = pygame.FONT_CENTER if wrap and centered else pygame.FONT_LEFT
     return face.render(string, True, color, None, wrap)
+
+
+@lru_cache(maxsize=2048)
+def text_width(string: str, size: int, font: str = BODY) -> int:
+    return _font(font, size).size(string)[0]
 
 
 def draw_text(

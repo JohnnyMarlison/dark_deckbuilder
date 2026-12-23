@@ -1,0 +1,3 @@
+# Редактор карт пишет \n: на Windows файлы не должны меняться при каждом сохранении
+/data/** text eol=lf
+/installer/README.txt -text

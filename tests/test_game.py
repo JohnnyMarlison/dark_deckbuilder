@@ -100,13 +100,15 @@ def test_dev_overlay(player):
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="процесс закрывается сигналом POSIX")
-def test_real_process_and_second_copy(tmp_path):
+@pytest.mark.parametrize("program", ["main.py --dev", "card_editor.py"])
+def test_real_process_and_second_copy(tmp_path, program):
     env = {**os.environ, "HCD_HOME": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"}
-    command = [sys.executable, str(ROOT / "main.py"), "--dev"]
+    script, *keys = program.split()
+    command = [sys.executable, str(ROOT / script), *keys]
     first = subprocess.Popen(command, cwd=tmp_path, env=env, stderr=subprocess.PIPE, text=True)
     try:
         deadline = time.monotonic() + 15
-        while not (tmp_path / "instance.lock").exists() and time.monotonic() < deadline:
+        while not list(tmp_path.rglob("*.lock")) and time.monotonic() < deadline:
             time.sleep(0.05)
         time.sleep(1)
         assert first.poll() is None, first.stderr.read()
@@ -116,6 +118,7 @@ def test_real_process_and_second_copy(tmp_path):
         first.send_signal(signal.SIGTERM)
         errors = first.communicate(timeout=10)[1]
     assert "Traceback" not in errors
+    assert next(tmp_path.rglob("log.txt")).exists()
 
 
 def test_broken_settings_file_does_not_stop_launch(tmp_path):

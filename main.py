@@ -1,4 +1,4 @@
-"""Точка входа: одна копия игры, движок, главное меню."""
+"""Точка входа игры: движок и главное меню."""
 
 from __future__ import annotations
 
@@ -8,12 +8,10 @@ import importlib
 import logging
 import sys
 
-import pygame
-
-from config import GAME_TITLE
+from config import APP_ID, GAME_TITLE
 from engine.app import Engine
-from engine.instance_lock import SingleInstanceLock
-from engine.storage import StorageManager, default_root
+from engine.launcher import launch
+from engine.storage import default_root
 from views.menu.main_menu_view import MainMenuView
 
 log = logging.getLogger("game")
@@ -27,35 +25,17 @@ def _install_dev_tools(engine: Engine) -> None:
         log.warning("dev_tools нет в этой сборке, ключ --dev пропущен")
 
 
-def _show_already_running() -> None:
-    message = "Игра уже запущена. Закройте другое окно игры и попробуйте снова."
-    print(message, file=sys.stderr)
-    try:
-        pygame.display.message_box(GAME_TITLE, message, "warn")
-    except pygame.error:
-        pass  # без графического экрана хватит сообщения в консоли
-
-
 async def main() -> int:
     parser = argparse.ArgumentParser(description=GAME_TITLE)
     parser.add_argument("--dev", action="store_true", help="панель разработчика по F1")
     options = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
-    root = default_root()
-    lock = SingleInstanceLock(root)
-    if not lock.acquire():
-        _show_already_running()
-        return 1
-    try:
-        engine = Engine(StorageManager(root))
+    def start(engine: Engine) -> None:
         engine.push_view(MainMenuView(engine))
         if options.dev:
             _install_dev_tools(engine)
-        await engine.run()
-    finally:
-        lock.release()
-    return 0
+
+    return await launch(GAME_TITLE, APP_ID, default_root(), start)
 
 
 if __name__ == "__main__":

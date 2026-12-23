@@ -19,3 +19,10 @@ def resource_path(relative: str) -> Path:
     """Путь к файлу игры: и при запуске из исходников, и внутри собранного .exe."""
     base = getattr(sys, "_MEIPASS", None) or Path(__file__).resolve().parent
     return Path(base) / relative
+
+
+def data_root() -> Path:
+    """Папка data/. В сборке она лежит рядом с .exe, чтобы карты можно было править и забирать."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).parent / "data"
+    return resource_path("data")

@@ -24,6 +24,7 @@ class Widget:
     """Основа виджета. Движок задаёт play_sound и animations один раз для всех."""
 
     focusable = False
+    takes_text = False  # щелчок по такому виджету оставляет на нём ввод с клавиатуры
     play_sound: Callable[[str], None] = staticmethod(lambda name: None)
     animations = True
 
@@ -33,6 +34,7 @@ class Widget:
         self.hovered = False
         self.focused = False
         self.pressed = False
+        self.key = ""  # имя, по которому выбор находит виджет после перестройки экрана
 
     def hit(self, event: InputEvent) -> bool:
         area = self.rect.inflate(2 * TOUCH_PADDING, 2 * TOUCH_PADDING) if event.touch else self.rect
@@ -48,6 +50,9 @@ class Widget:
     def adjust(self, direction: int) -> bool:
         """Стрелка влево (−1) или вправо (+1). False, если виджет её не использует."""
         return False
+
+    def on_blur(self) -> None:
+        """Выбор ушёл на другой виджет."""
 
     def update(self, dt: float) -> None:
         pass
@@ -87,10 +92,11 @@ class Button(Widget):
     focusable = True
 
     def __init__(self, rect, label: str, on_click: Callable[[], None], *, primary: bool = False,
-                 enabled: bool = True, align: str = "center", note: str = ""):  # fmt: skip
+                 enabled: bool = True, align: str = "center", note: str = "", size: int = 0):  # fmt: skip
         super().__init__(rect)
         self.label, self.on_click, self.primary = label, on_click, primary
         self.enabled, self.align, self.note = enabled, align, note  # note — пояснение у правого края
+        self.size = size or min(36, round(self.rect.height * 0.46))
 
     def handle(self, event):
         if event.kind is InputKind.MOVE:
@@ -129,9 +135,8 @@ class Button(Widget):
             rect = rect.move(0, 2)
         surface.blit(theme.plate(rect.size, *colors), rect)
         self._draw_focus(surface, rect)
-        size = min(36, round(rect.height * 0.46))
         x = rect.centerx if self.align == "center" else rect.x + 32
-        theme.draw_text(surface, self.label, (x, rect.centery), size, ink, theme.TITLE, self.align)
+        theme.draw_text(surface, self.label, (x, rect.centery), self.size, ink, theme.TITLE, self.align)
         if self.note:
             theme.draw_text(surface, self.note, (rect.right - 32, rect.centery), 24, theme.ASH_DARK, align="right")
 
@@ -306,6 +311,14 @@ class ScrollPanel(Widget):
         if instant or not self.animations:
             self._move_to(self._target)
 
+    def set_content(self, children: Iterable[Widget], content_height: int) -> None:
+        """Меняет содержимое на месте: прокрутка и курсор остаются где были."""
+        self.children = list(children)
+        self.content_height = content_height
+        self.scroll_to(self.offset, instant=True)
+        if self._last_move:
+            self._send_move(self._last_move)
+
     def reveal(self, child: Widget) -> None:
         """Прокручивает так, чтобы виджет был виден целиком."""
         margin = 48
@@ -423,11 +436,30 @@ class WidgetGroup:
             return self._handle_action(event.action)
         if event.kind is InputKind.DOWN:
             self._set_focus(None)
+        if event.kind in (InputKind.TEXT, InputKind.KEY):
+            return bool(self._focus and self._focus.handle(event))
         if event.kind in (InputKind.MOVE, InputKind.UP, InputKind.CANCEL):
             for widget in list(self.widgets):  # отпускание должны увидеть все
                 widget.handle(event)
             return False
-        return any(widget.handle(event) for widget in self.widgets)
+        handled = any(widget.handle(event) for widget in self.widgets)
+        if handled and event.kind is InputKind.DOWN:
+            pressed = next((widget for widget, _ in self._focusable() if widget.takes_text and widget.pressed), None)
+            if pressed:
+                self._set_focus(pressed)
+        return handled
+
+    @property
+    def focus_key(self) -> str:
+        return self._focus.key if self._focus else ""
+
+    @property
+    def is_typing(self) -> bool:
+        return bool(self._focus and self._focus.takes_text)
+
+    def focus_on(self, key: str) -> None:
+        """Выбирает виджет по имени. Нужен после того, как экран собран заново."""
+        self._set_focus(next((widget for widget, _ in self._focusable() if key and widget.key == key), None))
 
     def cancel(self) -> None:
         self.handle(InputEvent(InputKind.CANCEL))
@@ -450,8 +482,9 @@ class WidgetGroup:
         return found
 
     def _set_focus(self, widget: Widget | None, panel: ScrollPanel | None = None) -> None:
-        if self._focus:
+        if self._focus and self._focus is not widget:
             self._focus.focused = False
+            self._focus.on_blur()
         self._focus = widget
         if widget:
             widget.focused = True
@@ -490,28 +523,37 @@ class ModalFrame:
     """Окно с вопросом поверх экрана. Пока оно открыто, экран под ним не реагирует.
 
     buttons: (подпись, действие, главная ли кнопка). Esc нажимает последнюю кнопку.
+    body: виджеты между текстом и кнопками, координаты — от левого верхнего угла этого места.
     """
 
     WIDTH = 820
     _BUTTON = (300, 72)
 
-    def __init__(self, title: str, message: str, buttons: Sequence[tuple[str, Callable[[], None], bool]]):
+    def __init__(self, title: str, message: str, buttons: Sequence[tuple[str, Callable[[], None], bool]],
+                 body: Sequence[Widget] = (), body_height: int = 0):  # fmt: skip
         self.title = title
-        self._text = theme.text(message, 32, theme.PARCHMENT, wrap=self.WIDTH - 160)
-        self.rect = UIAnchor.CENTER.place((self.WIDTH, 300 + self._text.get_height()))
         width, height = self._BUTTON
         gap = 32
+        full = max(self.WIDTH, len(buttons) * (width + gap) + 64)
+        self._text = theme.text(message, 32, theme.PARCHMENT, wrap=full - 160)
+        self.rect = UIAnchor.CENTER.place((full, 300 + self._text.get_height() + body_height))
+        for widget in body:
+            widget.rect.move_ip(self.rect.x + 80, self.rect.y + 146 + self._text.get_height())
         left = self.rect.centerx - (len(buttons) * width + (len(buttons) - 1) * gap) // 2
         top = self.rect.bottom - height - 48
         self.buttons = [
             Button((left + i * (width + gap), top, width, height), label, action, primary=primary)
             for i, (label, action, primary) in enumerate(buttons)
         ]
-        self._group = WidgetGroup(self.buttons)
+        self._group = WidgetGroup([*body, *self.buttons])
+        if body:
+            self._group.focus_on(body[0].key)
 
     def handle(self, event: InputEvent) -> None:
         if event.action is Action.BACK:
             self.buttons[-1].activate()
+        elif event.action is Action.CONFIRM and not event.text and self._group.is_typing:
+            self.buttons[0].activate()  # Enter в поле ввода подтверждает всё окно
         else:
             self._group.handle(event)
 

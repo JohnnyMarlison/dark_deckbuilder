@@ -74,7 +74,7 @@ class SingleInstanceLock:
 
         try:
             self._root.mkdir(parents=True, exist_ok=True)
-            handle = open(self._root / "instance.lock", "w", encoding="utf-8")
+            handle = open(self._root / f"{self._name}.lock", "w", encoding="utf-8")
         except OSError as error:
             log.warning("Файл блокировки недоступен: %s", error)
             return True

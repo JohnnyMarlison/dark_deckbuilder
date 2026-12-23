@@ -1,0 +1,27 @@
+{
+  "id": "warrior_shield",
+  "name": "Щит воина",
+  "type": "defense",
+  "cost": 0,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 4
+        },
+        {
+          "type": "gain_stamina",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

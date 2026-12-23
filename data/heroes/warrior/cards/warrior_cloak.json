@@ -1,0 +1,41 @@
+{
+  "id": "warrior_cloak",
+  "name": "Плащ воина",
+  "type": "heal",
+  "cost": 0,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "heal",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 5
+        },
+        {
+          "type": "gain_stamina",
+          "amount": 1
+        },
+        {
+          "type": "remove_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "deep_wound"
+        },
+        {
+          "type": "remove_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "bleed"
+        }
+      ]
+    }
+  ]
+}

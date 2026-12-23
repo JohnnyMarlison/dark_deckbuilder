@@ -1,0 +1,27 @@
+{
+  "id": "warrior_armor",
+  "name": "Доспехи воина",
+  "type": "defense",
+  "cost": 2,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 6
+        },
+        {
+          "type": "draw",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

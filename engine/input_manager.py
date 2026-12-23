@@ -38,6 +38,8 @@ class InputKind(Enum):
     SWIPE = auto()  # быстрый взмах пальцем, направление в delta
     SCROLL = auto()  # колесо мыши, delta в шагах колеса
     ACTION = auto()  # команда с клавиатуры, см. Action
+    TEXT = auto()  # набран текст, он лежит в text
+    KEY = auto()  # клавиша правки текста или сочетание с Ctrl, имя лежит в text
 
 
 class Action(Enum):
@@ -60,6 +62,9 @@ class InputEvent:
     delta: tuple[float, float] = (0, 0)
     action: Action | None = None
     touch: bool = False
+    text: str = ""
+    ctrl: bool = False
+    shift: bool = False
 
     def shifted(self, dx: float, dy: float) -> InputEvent:
         return replace(self, pos=(self.pos[0] + dx, self.pos[1] + dy))
@@ -78,6 +83,23 @@ _KEYS = {
     pygame.K_TAB: Action.NEXT,
     pygame.K_F11: Action.FULLSCREEN,
     pygame.K_F1: Action.DEV,
+}
+# По положению на клавиатуре, а не по букве: иначе Ctrl+C не работает в русской раскладке.
+_EDIT_KEYS = {
+    pygame.KSCAN_LEFT: "left",
+    pygame.KSCAN_RIGHT: "right",
+    pygame.KSCAN_HOME: "home",
+    pygame.KSCAN_END: "end",
+    pygame.KSCAN_BACKSPACE: "backspace",
+    pygame.KSCAN_DELETE: "delete",
+}
+_CTRL_KEYS = {
+    pygame.KSCAN_A: "a",
+    pygame.KSCAN_C: "c",
+    pygame.KSCAN_N: "n",
+    pygame.KSCAN_S: "s",
+    pygame.KSCAN_V: "v",
+    pygame.KSCAN_X: "x",
 }
 _REPEATABLE = {Action.UP, Action.DOWN, Action.LEFT, Action.RIGHT, Action.NEXT, Action.PREVIOUS}
 
@@ -98,7 +120,8 @@ class InputManager:
         self.pointer: tuple[float, float] = (0, 0)
         self._press: _Press | None = None
         self._finger: int | None = None
-        self._repeat: tuple[int, Action, float] | None = None
+        # клавиша, события для повтора, время следующего повтора
+        self._repeat: tuple[int, list[InputEvent], float] | None = None
 
     def process(self, events: Iterable[pygame.event.Event], now: float) -> list[InputEvent]:
         """Переводит события кадра. now — время в секундах."""
@@ -110,9 +133,9 @@ class InputManager:
             press.held = True
             out.append(InputEvent(InputKind.LONG_PRESS, press.start, touch=press.touch))
         if self._repeat and now >= self._repeat[2]:
-            key, action, _ = self._repeat
-            self._repeat = (key, action, now + _REPEAT_INTERVAL)
-            out.append(InputEvent(InputKind.ACTION, action=action))
+            key, repeated, _ = self._repeat
+            self._repeat = (key, repeated, now + _REPEAT_INTERVAL)
+            out += repeated
         return out
 
     def reset(self) -> None:
@@ -131,6 +154,8 @@ class InputManager:
             self.device = InputDevice.MOUSE
             delta = (getattr(event, "precise_x", event.x), getattr(event, "precise_y", event.y))
             out.append(InputEvent(InputKind.SCROLL, self.pointer, delta))
+        elif kind == pygame.TEXTINPUT:
+            out.append(InputEvent(InputKind.TEXT, text=event.text))
         elif kind == pygame.KEYDOWN:
             self._key_down(event, now, out)
         elif kind == pygame.KEYUP:
@@ -192,18 +217,33 @@ class InputManager:
             out.append(InputEvent(InputKind.SWIPE, pos, (path.x, path.y), touch=True))
 
     def _key_down(self, event: pygame.event.Event, now: float, out: list[InputEvent]) -> None:
-        action = _KEYS.get(event.key)
-        if action is None:
-            return
         modifiers = getattr(event, "mod", 0)
-        if action is Action.CONFIRM and event.key != pygame.K_SPACE and modifiers & pygame.KMOD_ALT:
-            action = Action.FULLSCREEN
-        elif action is Action.NEXT:
+        found: list[InputEvent] = []
+        action = self._action_for(event.key, modifiers)
+        if action:
+            self.device = InputDevice.KEYBOARD
+            # Пробел тоже подтверждает, но в поле ввода это буква, поэтому он помечен.
+            found.append(InputEvent(InputKind.ACTION, action=action, text=" " if event.key == pygame.K_SPACE else ""))
+        ctrl, shift = bool(modifiers & (pygame.KMOD_CTRL | pygame.KMOD_META)), bool(modifiers & pygame.KMOD_SHIFT)
+        scancode = getattr(event, "scancode", None)
+        name = _EDIT_KEYS.get(scancode)
+        repeatable = action in _REPEATABLE or name is not None
+        if name is None and ctrl and not modifiers & pygame.KMOD_ALT:
+            name = _CTRL_KEYS.get(scancode)
+        if name:
+            found.append(InputEvent(InputKind.KEY, text=name, ctrl=ctrl, shift=shift))
+        if found and repeatable:
+            self._repeat = (event.key, found, now + _REPEAT_DELAY)
+        out += found
+
+    @staticmethod
+    def _action_for(key: int, modifiers: int) -> Action | None:
+        action = _KEYS.get(key)
+        if action is Action.CONFIRM and key != pygame.K_SPACE and modifiers & pygame.KMOD_ALT:
+            return Action.FULLSCREEN
+        if action is Action.NEXT:
             if modifiers & pygame.KMOD_ALT:
-                return  # Alt+Tab переключает окна
+                return None  # Alt+Tab переключает окна
             if modifiers & pygame.KMOD_SHIFT:
-                action = Action.PREVIOUS
-        self.device = InputDevice.KEYBOARD
-        if action in _REPEATABLE:
-            self._repeat = (event.key, action, now + _REPEAT_DELAY)
-        out.append(InputEvent(InputKind.ACTION, action=action))
+                return Action.PREVIOUS
+        return action

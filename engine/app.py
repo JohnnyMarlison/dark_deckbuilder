@@ -9,6 +9,7 @@ from typing import Protocol
 
 import pygame
 
+from config import GAME_TITLE
 from engine.audio.audio_manager import AudioManager
 from engine.display import Display, configure_sdl
 from engine.input_manager import Action, InputEvent, InputManager
@@ -27,21 +28,30 @@ class Screen(Protocol):
     def handle(self, event: InputEvent) -> None: ...
     def update(self, dt: float) -> None: ...
     def draw(self, surface: pygame.Surface) -> None: ...
+    def on_quit(self) -> None: ...
+
+
+class Overlay(Protocol):
+    """Панель поверх экрана. handle возвращает True, если забрала событие себе."""
+
+    def handle(self, event: InputEvent) -> bool: ...
+    def update(self, dt: float) -> None: ...
+    def draw(self, surface: pygame.Surface) -> None: ...
 
 
 class Engine:
-    def __init__(self, storage: StorageManager):
+    def __init__(self, storage: StorageManager, title: str = GAME_TITLE):
         self.storage = storage
         self.settings = GameSettings.load(storage)
         configure_sdl()
         pygame.mixer.pre_init(44100, -16, 2, 512, allowedchanges=0)
         pygame.init()
-        self.display = Display(self.settings.fullscreen)
+        self.display = Display(self.settings.fullscreen, title)
         self.settings.fullscreen = self.display.fullscreen
         self.input = InputManager()
         self.audio = AudioManager(self.settings.sfx_volume, self.settings.music_volume)
         Widget.play_sound = staticmethod(self.audio.play)
-        self.overlay: Screen | None = None  # панель dev_tools, рисуется поверх экрана
+        self.overlay: Overlay | None = None  # панель dev_tools, рисуется поверх экрана
         self.clock = pygame.time.Clock()
         self.running = False
         self._views: list[Screen] = []
@@ -105,8 +115,7 @@ class Engine:
         """Один кадр."""
         events = pygame.event.get()
         if any(event.type == pygame.QUIT for event in events):
-            self.quit()
-            return
+            self.view.on_quit()
         self._dispatch(self.input.process(events, time.monotonic()))
         self.view.update(dt)
         if self.overlay:

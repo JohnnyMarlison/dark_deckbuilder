@@ -1,0 +1,22 @@
+{
+  "id": "warrior_swordmaster",
+  "name": "Мастер меча",
+  "type": "spell",
+  "cost": 2,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "break_block",
+          "target": {
+            "selector": "target"
+          }
+        }
+      ]
+    }
+  ]
+}

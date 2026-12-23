@@ -8,7 +8,7 @@ import warnings
 
 import pygame
 
-from config import GAME_TITLE, IS_MOBILE, IS_WEB, VIRTUAL_SIZE
+from config import IS_MOBILE, IS_WEB, VIRTUAL_SIZE
 from engine import theme
 
 log = logging.getLogger(__name__)
@@ -37,7 +37,8 @@ def fit_window(desktop: tuple[int, int]) -> tuple[int, int]:
 class Display:
     """Создаёт окно и отдаёт холст. Координаты мыши pygame.SCALED пересчитывает сам."""
 
-    def __init__(self, fullscreen: bool):
+    def __init__(self, fullscreen: bool, title: str):
+        self._title = title
         self.fullscreen = False
         self.surface: pygame.Surface
         self.set_fullscreen(fullscreen)
@@ -48,7 +49,7 @@ class Display:
             # зависает на компьютерах без аппаратного ускорения.
             pygame.display.quit()
             pygame.display.init()
-        pygame.display.set_caption(GAME_TITLE)
+        pygame.display.set_caption(self._title)
         pygame.display.set_icon(theme.emblem(64))
         if fullscreen:
             try:

@@ -1,0 +1,25 @@
+{
+  "id": "warrior_valor",
+  "name": "Доблестный удар",
+  "type": "attack",
+  "cost": 2,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "deal_damage",
+          "target": {
+            "selector": "target"
+          },
+          "amount": 12,
+          "damage_type": "physical",
+          "pierce": true
+        }
+      ]
+    }
+  ]
+}

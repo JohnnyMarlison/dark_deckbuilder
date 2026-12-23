@@ -1,0 +1,31 @@
+{
+  "id": "warrior_stance",
+  "name": "Армейская стойка",
+  "type": "defense",
+  "cost": 3,
+  "pools": [
+    "warrior"
+  ],
+  "effects": [
+    {
+      "trigger": "on_play",
+      "actions": [
+        {
+          "type": "gain_block",
+          "target": {
+            "selector": "self"
+          },
+          "amount": 8
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "selector": "self"
+          },
+          "status": "bulwark",
+          "stacks": 1
+        }
+      ]
+    }
+  ]
+}
