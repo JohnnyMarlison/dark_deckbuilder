@@ -18,6 +18,8 @@
 | [`1c0efaf`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/1c0efaf) | 23.12.2026 18:48 | Архив 0.1.1, собран автоматически | [04](reports/04-v0.1.1-bonusy-lokacij.md) |
 | [`4fc6c29`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/4fc6c29) | 23.12.2026 18:56 | Правила Пыла, Оплота и Глубокой раны | [05](reports/05-v0.1.2-statusy-voina.md) |
 | [`0224b06`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/0224b06) | 23.12.2026 18:59 | Архив 0.1.2, собран автоматически | [05](reports/05-v0.1.2-statusy-voina.md) |
+| [`0f0d136`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/0f0d136) | 23.12.2026 19:55 | Поход: 4 героя, 9 врагов, экраны игры. Карты защиты Воина слабее вдвое, Пути убраны | [06](reports/06-v0.2.0-pohod.md) |
+| [`0fa1864`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/0fa1864) | 23.12.2026 19:59 | Архив 0.2.0, собран автоматически | [06](reports/06-v0.2.0-pohod.md) |
 
 Коммиты, которые обновляют только сам журнал, сюда не вносятся. Полный список с изменёнными файлами:
 
