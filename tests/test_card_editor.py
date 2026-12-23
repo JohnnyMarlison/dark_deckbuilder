@@ -266,3 +266,15 @@ def test_clipboard_works_in_russian_layout(author, monkeypatch):
         author._post(pygame.KEYDOWN, key=ord(letter), mod=pygame.KMOD_CTRL, scancode=scancode)
         author._post(pygame.KEYUP, key=ord(letter), mod=pygame.KMOD_CTRL)
     assert author.card.name == "Меч воинаМеч воина"
+
+
+@pytest.mark.parametrize("kind", words.ACTIONS)
+def test_fields_do_not_overlap(author, kind):
+    author.tap("card.warrior_swordmaster")
+    author.card.effects[0]["actions"] = [words.new_action("roll"), words.new_action(kind)]
+    author.view._rebuild_form()
+    fields = [widget.rect for widget in author.view.form_panel.children if widget.focusable]
+    for index, rect in enumerate(fields):
+        assert rect.right <= author.view.form_panel.viewport.width
+        assert rect.collidelist(fields[index + 1 :]) == -1
+        assert all(abs(rect.x - other.right) >= 6 for other in fields if other.y == rect.y and other is not rect)

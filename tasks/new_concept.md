@@ -47,8 +47,10 @@ dark_deckbuilder/
 ├── visuals/                    # Рендер карт, частицы, фоны локаций, спрайты
 │   └── skeletons/              # Костный риггинг (rig.py), клипы реакций (animator.py) и физика смерти (ragdoll.py)
 ├── views/                      # Экраны: menu/, battle/, codex/, rewards/, camp/, settings/, records/, profile/
-├── dev_tools/                  # Изолированный отладчик и God-Mode (исключается при сборке релиза)
+├── dev_tools/                  # Изолированный отладчик, God-Mode и card_editor/ - редактор карт (исключается при сборке релиза)
 ├── assets/fonts/               # Шрифты интерфейса с кириллицей (Alegreya, лицензия OFL)
+├── installer/                  # Сборка игры и редактора карт в .exe, проверка готового архива
+├── builds/                     # Архивы для ручного тестирования
 ├── tests/                      # Автотесты (pytest)
 ├── legacy/                     # Старая версия на Arcade: источник спрайтов и звука, удаляется после переноса
 └── data/                       # Модульные JSON:
@@ -439,13 +441,13 @@ achievements/
 6. Действия (actions)
 
 Урон и защита:
-`deal_damage {amount, damage_type, pierce: bool, ignore_block: bool}` · `gain_block {amount}` · `lose_block {amount, percent?}` · `break_block` (сбросить всю защиту) · `heal {amount, percent_of_missing?}`
+`deal_damage {amount, damage_type, times?, pierce: bool, ignore_block: bool}` · `gain_block {amount}` · `lose_block {amount, percent?}` · `break_block` (сбросить всю защиту) · `heal {amount, percent_of_missing?}`
 
 Статусы:
-`apply_status {status, stacks, duration?}` · `remove_status {status, stacks?: all}` · `transfer_status {status}` (передать источнику) · `consume_status {status}` (снять; число снятых стаков прибавляется к `consumed_stacks` этого блока)
+`apply_status {status, stacks, duration?}` · `remove_status {status, stacks?: all}` (вместо id статуса можно `any_negative` - случайный отрицательный или `all_negative` - все) · `transfer_status {status}` (передать источнику) · `consume_status {status}` (снять; число снятых стаков прибавляется к `consumed_stacks` этого блока)
 
 Карты:
-`draw {count}` · `discard {count, selector: random/self}` · `exhaust_card {selector}` · `discard_hand` · `reduce_cost {amount, scope: next_card/random_in_hand/all_in_hand, until: end_of_turn}` · `copy_card {selector}` · `add_card {card_id, to: hand/draw_pile/discard, ephemeral: bool}`
+`draw {count}` · `discard {count, selector: random/self}` · `exhaust_card {selector}` · `discard_hand` · `reduce_cost {amount, scope: next_card/random_in_hand/all_in_hand, until: end_of_turn/end_of_combat}` · `copy_card {selector}` · `add_card {card_id, to: hand/draw_pile/discard, ephemeral: bool}`
 
 Ресурсы:
 `gain_stamina {amount}` · `set_stamina {value}` · `gain_gold {amount/percent}` · `lose_gold {percent}`
@@ -1104,6 +1106,9 @@ ice_crown
 | Пути героев | «2 Пути, 3 способности» | 2–3 Пути, 3–4 способности, как и расписано у героев |
 
 Правки, которые на баланс не влияют:
+- Карты: один файл на карту. Поле `pools` перечисляет всех, у кого карта есть в пуле (`["assassin", "neutrals"]`), папку выбирает первый владелец. Карта без пула лежит в `data/cards/unassigned/`.
+- Поля карты: `id`, `name`, `type` (attack, defense, spell, heal), `cost`, `pools`, `effects`, необязательные `description`, `exhaust`, `limit`. В `effects` лежат блоки из раздела «Формальный язык эффектов».
+- В DSL добавлены: `times` у `deal_damage` (число ударов), `any_negative` и `all_negative` у `remove_status`, `until: end_of_combat` у `reduce_cost`.
 - Словари DSL дополнены всем, что уже использовали примеры: on_card_played_by_owner, roll, all, count_distinct, target_has и другим.
 - Пыл убран из формулы урона: по описанию он даёт стамину.
 - Добавлены реестр id статусов и дополнительные теги для локаций. Стойка Благодати получила id mercy, чтобы не путать её со статусом grace.

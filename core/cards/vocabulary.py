@@ -60,7 +60,7 @@ CREATURES: Options = (
     ("random_ally", "Случайный союзник"),
     ("lowest_hp_enemy", "Враг с мин. здоровьем"),
     ("highest_block_enemy", "Враг с макс. Защитой"),
-    ("last_attacker", "Последний атаковавший"),
+    ("last_attacker", "Последний напавший"),
 )
 CARDS_IN_PLAY: Options = (("random_card_in_hand", "Случайная в руке"), ("last_played_card", "Последняя сыгранная"))
 

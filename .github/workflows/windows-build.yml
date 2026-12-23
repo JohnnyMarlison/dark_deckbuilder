@@ -24,8 +24,8 @@ jobs:
     env:
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt pytest pillow pyinstaller
@@ -49,21 +49,7 @@ jobs:
         shell: bash
         run: |
           tail -c 3500 step.log | python -c "import sys; print('::error::' + sys.stdin.read().replace('%','%25').replace('\r','').replace('\n','%0A'))"
-      - name: Временно - снимки в аннотациях
-        if: always()
-        shell: bash
-        run: |
-          python - <<'PY'
-          import base64, io, pathlib
-          from PIL import Image
-          for path in sorted(pathlib.Path("shots").glob("*.png")):
-              image = Image.open(path).convert("RGB"); size = image.size; image.thumbnail((620, 400) if path.stem == "editor" else (400, 260))
-              data = io.BytesIO(); image.save(data, "JPEG", quality=30)
-              text = base64.b64encode(data.getvalue()).decode()
-              for i in range(0, len(text), 3900):
-                  print(f"::notice title={path.stem}-{i // 3900:02d}-{size[0]}x{size[1]}::{text[i:i + 3900]}")
-          PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: windows

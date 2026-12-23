@@ -88,7 +88,7 @@ class CardForm:
 
     def _dropdown(self, width: int, caption: str, options, value, on_pick: Callable[[Any], None], key: str) -> None:
         longest = max((theme.text_width(label, 26) for _, label in options), default=0)
-        width = min(max(width, longest + 64), 380)
+        width = min(max(width, longest + 54), 380)
         self._add(Dropdown(self._place(width, caption), options, value, on_pick, self._open), key)
 
     # --- карта ---
@@ -210,7 +210,7 @@ class CardForm:
             self._changed_shape(f"{key}.type")
 
         labels = [(name, item.label) for name, item in words.ACTIONS.items()]
-        self._dropdown(300, "Действие", labels, action.get("type"), change_type, f"{key}.type")
+        self._dropdown(280, "Действие", labels, action.get("type"), change_type, f"{key}.type")
         if spec and spec.target:
             self._target(block, action, spec, key)
         self._action_buttons(actions, index, key)
@@ -235,7 +235,7 @@ class CardForm:
             action["target"] = {**(own if isinstance(own, dict) else {}), "selector": value}
             self._on_change()
 
-        self._dropdown(290, "На кого", words.CREATURES, selector or spec.target, pick, f"{key}.target")
+        self._dropdown(270, "На кого", words.CREATURES, selector or spec.target, pick, f"{key}.target")
 
     def _action_buttons(self, actions: list[dict], index: int, key: str) -> None:
         def move(step: int) -> Callable[[], None]:
