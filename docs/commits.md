@@ -20,6 +20,8 @@
 | [`0224b06`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/0224b06) | 23.12.2026 18:59 | Архив 0.1.2, собран автоматически | [05](reports/05-v0.1.2-statusy-voina.md) |
 | [`0f0d136`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/0f0d136) | 23.12.2026 19:55 | Поход: 4 героя, 9 врагов, экраны игры. Карты защиты Воина слабее вдвое, Пути убраны | [06](reports/06-v0.2.0-pohod.md) |
 | [`0fa1864`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/0fa1864) | 23.12.2026 19:59 | Архив 0.2.0, собран автоматически | [06](reports/06-v0.2.0-pohod.md) |
+| [`475f1aa`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/475f1aa) | 23.12.2026 20:46 | Паладин ослаблен, правило Заморозки | [07](reports/07-v0.2.1-paladin-zamorozka.md) |
+| [`a4b5f77`](https://github.com/JohnnyMarlison/dark_deckbuilder/commit/a4b5f77) | 23.12.2026 20:50 | Архив 0.2.1, собран автоматически | [07](reports/07-v0.2.1-paladin-zamorozka.md) |
 
 Коммиты, которые обновляют только сам журнал, сюда не вносятся. Полный список с изменёнными файлами:
 
