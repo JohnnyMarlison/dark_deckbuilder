@@ -1,5 +1,15 @@
 {
   "id": "zeal",
   "polarity": "positive",
-  "draft": true
+  "max_stacks": 1,
+  "expires": "at_once",
+  "on_apply": [
+    {
+      "type": "gain_stamina",
+      "target": {
+        "selector": "self"
+      },
+      "amount": "50% max_stamina"
+    }
+  ]
 }

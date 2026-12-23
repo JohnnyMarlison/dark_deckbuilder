@@ -236,6 +236,17 @@ def test_sandbox_shows_what_a_status_does(player, sandbox):
     assert pygame.image.tobytes(player.engine.display.surface.subsurface(below), "RGB") != before
 
 
+def test_sandbox_instant_status_has_no_chip(player, sandbox):
+    wait(player, sandbox)
+    sandbox.status_pick.value = "bulwark"
+    before = sandbox.hero.block
+    player.press("Герою")
+    wait(player, sandbox)
+    assert sandbox.hero.block == before * 2 > 0
+    assert "bulwark" not in [status for _, status in sandbox.stage.chips]
+    assert list(sandbox._journal)[-2:] == ["Воин: Оплот", f"› Воин: +{before} Защиты (Оплот)"]
+
+
 def test_sandbox_hero_can_lose(player, sandbox):
     """Поражение от статуса. Анимации выключены: показ не должен растягиваться."""
     player.engine.settings.animations = False

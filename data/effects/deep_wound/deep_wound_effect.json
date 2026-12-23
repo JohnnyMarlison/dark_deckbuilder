@@ -1,5 +1,28 @@
 {
   "id": "deep_wound",
   "polarity": "negative",
-  "draft": true
+  "tags": [
+    "physical"
+  ],
+  "count": "stacks",
+  "max_stacks": 3,
+  "modifiers": [
+    {
+      "what": "damage_taken",
+      "percent": 50,
+      "per_stack": true,
+      "additive": true,
+      "once": true
+    },
+    {
+      "what": "damage_taken",
+      "percent": 50,
+      "additive": true,
+      "condition": {
+        "has_status": "deep_wound",
+        "on": "self",
+        "stacks": ">= 3"
+      }
+    }
+  ]
 }

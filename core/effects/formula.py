@@ -4,6 +4,8 @@
 "1% max_hp"               доля максимального здоровья цели
 "1% max_hp * stacks"      то же за каждый стак
 "15% event_amount"        доля величины события: урона, лечения
+"50% max_stamina"         доля максимальной стамины цели
+"100% block"              доля нынешней Защиты цели
 "= consumed_stacks * 2"   выражение от одной переменной
 """
 
@@ -19,7 +21,7 @@ VARIABLES = {
     "stacks": "стаки статуса",
     "event_amount": "величина события",
 }
-_SHARES = {"max_hp": "макс. здоровья", "event_amount": "от величины события"}
+_SHARES = {"max_hp": "макс. здоровья", "max_stamina": "макс. стамины", "block": "от Защиты", "event_amount": "от величины события"}
 _SHARE = re.compile(rf"(\d+)% ({'|'.join(_SHARES)})( \* stacks)?")
 _EXPRESSION = re.compile(rf"= *({'|'.join(VARIABLES)})(?: *([*+-]) *(\d+))?")
 
@@ -31,7 +33,7 @@ def is_amount(value: Any) -> bool:
 
 
 def evaluate(value: int | str, variables: Mapping[str, float]) -> float:
-    """Точное значение, без округления. variables: max_hp и всё, что есть в VARIABLES."""
+    """Точное значение, без округления. variables: всё, что есть в _SHARES и VARIABLES."""
     if not isinstance(value, str):
         return value
     share = _SHARE.fullmatch(value)

@@ -32,6 +32,8 @@ def _damage(event: Event, who: str, _) -> str:
 
 
 def _status(event: Event, who: str, data: GameData) -> str:
+    if data.statuses[event.status].instant:
+        return f"{who}: {data.statuses[event.status].name}"
     sign = "−" if event.kind == "on_status_removed" else "+"
     left = event.after.statuses.get(event.status, 0)
     return f"{who}: {data.statuses[event.status].name} {sign}{event.amount}, стало {left}"

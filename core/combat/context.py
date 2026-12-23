@@ -36,6 +36,8 @@ class Context:
         """Переменные для core.effects.formula."""
         return {
             "max_hp": target.max_hp if target else 0,
+            "max_stamina": target.max_stamina if target else 0,
+            "block": target.block if target else 0,
             "stacks": self.stacks,
             "consumed_stacks": self.consumed,
             "event_amount": self.event.amount,

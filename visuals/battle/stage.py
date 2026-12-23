@@ -170,7 +170,7 @@ class BattleStage:
         rules = self.data.statuses[event.status]
         color = _RED if rules.negative else _GREEN
         self.puppets[event.target].flash(color)
-        self.effects.say(f"{rules.name} +{event.amount}", self._beside(event.target), color, 34)
+        self.effects.say(rules.name if rules.instant else f"{rules.name} +{event.amount}", self._beside(event.target), color, 34)
         return 0.25
 
     def _show_missed(self, event: Event) -> float:

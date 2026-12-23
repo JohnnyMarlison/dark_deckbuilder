@@ -50,6 +50,7 @@ class _Active(NamedTuple):
     modifier: Modifier
     times: int  # за каждый стак или один раз
     from_status: bool
+    status: str = ""  # чья это поправка, если она от самого статуса, а не от реакции
 
     @property
     def percent(self) -> int:
@@ -77,6 +78,7 @@ class Battle:
         self._queue: deque[Event] = deque()
         self._depth = 0
         self._cause = ""
+        self._spent: dict[tuple[Creature, str], int] = {}  # статусы «на одну атаку», которые усилили эту карту
         self._uses: dict[tuple, list[int]] = {}  # срабатывания правил с limit: [номер хода, за ход, за бой]
         self._start()
 
@@ -217,6 +219,7 @@ class Battle:
         creature.last_played = card
         if target is None:
             target = next((enemy for enemy in self.enemies_of(creature) if not enemy.dead), None)
+        self._spent.clear()
         played = Event("on_play", creature, target, cost, card=card, first_attack=creature.attacks_made == 0)
         self._emit(played)
         if cost:
@@ -224,6 +227,8 @@ class Battle:
         self._resolve()
         if self.finished:
             return True
+        for (wounded, status), stacks in self._spent.items():
+            self.remove_status(wounded, status, stacks)
         attacked = bool(played.struck)
         creature.attacks_made += attacked
         if card.exhaust:
@@ -312,6 +317,7 @@ class Battle:
         source, target = strike.source, strike.target
         bonus, factor, critical = 0, Fraction(1), False
         for active in self._modifiers("damage_dealt", source, Context(self, source, strike)):
+            self._spend(source, active)
             if active.percent > 0:
                 bonus += active.percent
             else:
@@ -322,12 +328,18 @@ class Battle:
             is_attack=True, pierce=strike.pierce, first_attack=strike.first_attack,
         )  # fmt: skip
         for active in self._modifiers("damage_taken", target, Context(self, target, seen)):
-            if active.modifier.crit:
+            self._spend(target, active)
+            if active.modifier.crit or active.modifier.additive:
                 bonus += active.percent
-                critical = True
+                critical = critical or active.modifier.crit
             else:
                 factor *= active.factor
         return raw * Fraction(100 + bonus, 100) * factor, critical
+
+    def _spend(self, creature: Creature, active: _Active) -> None:
+        """Поправка на одну атаку уйдёт, когда карта доиграет: до тех пор она усиливает все её удары."""
+        if active.modifier.once:
+            self._spent.setdefault((creature, active.status), creature.stacks(active.status))
 
     def gain_block(self, creature: Creature, amount: int, card=None) -> None:
         ctx = Context(self, creature, Event("on_block_gained", creature, creature, amount, card=card))
@@ -380,6 +392,10 @@ class Battle:
             self.report(Event(IMMUNE, source, creature, stacks, status=status))
             return
         rules = self.data.statuses[status]
+        if rules.instant:
+            self.applied_this_turn.add((creature, status))
+            self._emit(Event("on_status_applied", source, creature, min(stacks, rules.max_stacks), status=status))
+            return
         if rules.turns:
             stacks, duration = max(stacks, duration), 0
         state = creature.statuses.setdefault(status, StatusOn(0, self.turn))
@@ -408,7 +424,7 @@ class Battle:
         """Поправки статусов, реакций и локации, условия которых выполнены."""
         ctx = ctx or Context(self, creature, Event(what, creature, creature))
         found = [
-            _Active(modifier, state.stacks if modifier.per_stack else 1, True)
+            _Active(modifier, state.stacks if modifier.per_stack else 1, True, status)
             for status, state in creature.statuses.items()
             for modifier in self.data.statuses[status].modifiers
         ]
@@ -505,6 +521,8 @@ class Battle:
         if event.kind == "on_status_removed" and event.status not in creature.statuses:
             rules = self.data.statuses[event.status]
             yield _Listener(f"status.{rules.id}", creature, rules.on_remove, {}, event.amount)
+        if event.kind == "on_status_applied" and self.data.statuses[event.status].instant:
+            yield _Listener(f"status.{event.status}", creature, self.data.statuses[event.status].on_apply, {}, event.amount)
         for status, state in list(creature.statuses.items()):
             rules, cause = self.data.statuses[status], f"status.{status}"
             if event.kind == "on_status_applied" and event.status == status:

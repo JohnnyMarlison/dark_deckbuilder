@@ -244,6 +244,84 @@ def test_status_with_own_duration(data):
     assert field.enemy.stacks("dodge") == 0
 
 
+def test_zeal_gives_half_of_max_stamina_at_once(data):
+    field = Field(data, hero=fighter(stamina=5))
+    field.use(field.hero, status("zeal", target=SELF), cost=4)
+    assert field.hero.stamina == 1 + 2  # половина от 5 вниз
+    assert not field.hero.statuses  # мгновенный статус не остаётся
+    field.use(field.hero, status("zeal", target=SELF), status("zeal", target=SELF))
+    assert field.hero.stamina == 7  # каждое наложение срабатывает
+
+
+def test_warrior_plate_and_stance(data):
+    """Карты воина из data/: латы дают 1 + половину от 4, стойка удваивает Защиту вместе со своими 8."""
+    field = Field(data, hero=fighter(stamina=4, block=10))
+    for name in ("warrior_plate", "warrior_stance"):
+        field.hero.hand.append(copy := CardCopy(data.cards[name]))
+        assert field.play(field.hero, copy)
+    assert field.hero.stamina == 4 + 3 - 3 and field.hero.block == 36
+
+
+def test_bulwark_doubles_current_block(data):
+    field = Field(data, hero=fighter(block=7))
+    field.use(field.hero, status("bulwark", target=SELF))
+    assert field.hero.block == 14 and not field.hero.statuses
+    field.apply_status(field.hero, "fragile", 1)
+    field.use(field.hero, status("bulwark", target=SELF))
+    assert field.hero.block == 21  # Хрупкость режет прибавку вдвое
+    empty = Field(data)
+    empty.use(empty.hero, status("bulwark", target=SELF))
+    assert empty.hero.block == 0
+
+
+@pytest.mark.parametrize(("stacks", "damage"), [(1, 15), (2, 20), (3, 30), (9, 30)])
+def test_deep_wound_boosts_one_attack(data, stacks, damage):
+    field = Field(data)
+    field.use(field.hero, status("deep_wound", stacks))
+    field.use(field.hero, hit(10))
+    assert field.enemy.hp == 100 - damage and not field.enemy.statuses
+    field.use(field.hero, hit(10))
+    assert field.enemy.hp == 100 - damage - 10
+    assert not any(event.critical for event in field.events)
+
+
+def test_deep_wound_covers_every_hit_of_the_card(data):
+    field = Field(data)
+    field.use(field.hero, status("deep_wound"))
+    field.use(field.hero, hit(10, times=2), hit(4))
+    assert field.enemy.hp == 100 - 15 - 15 - 6
+
+
+def test_deep_wound_survives_dodge_and_status_damage(data):
+    field = Field(data)
+    field.use(field.hero, status("deep_wound"), status("dodge"))
+    field.use(field.hero, hit(10))
+    field.use(field.hero, status("bleed"))
+    assert field.enemy.hp == 99 and field.enemy.stacks("deep_wound") == 1
+    field.end_turn()
+    field.end_turn()
+    assert field.enemy.stacks("deep_wound") == 1  # держится, пока не ударят или не вылечат
+
+
+def test_attack_leaves_its_own_new_wound(data):
+    """Карта «удар и Глубокая рана» тратит старую рану, но не ту, что нанесла сама."""
+    field = Field(data)
+    field.use(field.hero, hit(10), status("deep_wound", 2))
+    assert field.enemy.hp == 90 and field.enemy.stacks("deep_wound") == 2
+    field.use(field.hero, hit(10), status("deep_wound"))
+    assert field.enemy.hp == 70 and field.enemy.stacks("deep_wound") == 1
+
+
+def test_deep_wound_adds_up_with_rage(data):
+    """Раздел 7: 10 × (1 + 0,5 + 0,25) × 1,25 от Уязвимости = 21,875."""
+    field = Field(data)
+    field.apply_status(field.hero, "rage", 1)
+    field.apply_status(field.enemy, "vulnerable", 1)
+    field.apply_status(field.enemy, "deep_wound", 1)
+    field.use(field.hero, hit(10))
+    assert field.enemy.hp == 100 - 21
+
+
 # --- реакции ---
 
 

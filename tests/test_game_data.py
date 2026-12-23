@@ -29,6 +29,8 @@ def test_real_data_is_clean(data):
 @pytest.mark.parametrize(("path", "change", "expected"), [
     ("effects/poison/poison_effect.json", lambda d: d.update(color="green"), "неизвестное поле «color»"),
     ("effects/poison/poison_interaction.json", lambda d: d["reactions"][0].update({"with": ["poison", "honey"]}), "honey"),
+    ("effects/zeal/zeal_effect.json", lambda d: d.update(forbids="attack"), "подходит только on_apply"),
+    ("locations/bandit_camp/bandit_camp_rules.json", lambda d: d["modifiers"][0].update(once=True), "once бывает только у статуса"),
     ("locations/ice_crown/ice_crown_rules.json", lambda d: d.update(id="ice"), "id должен совпадать с папкой"),
     ("locations/obsidian_citadel/obsidian_citadel_rules.json", lambda d: d.pop("traits"), "нужен бонус"),
     ("locations/ice_crown/ice_crown_visual.json", lambda d: d.update(sky=["blue"]), "sky: нужны два цвета"),

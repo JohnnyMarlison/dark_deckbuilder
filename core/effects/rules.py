@@ -11,7 +11,7 @@ from typing import Any
 from core.effects import vocabulary as words
 from core.effects.checks import ID_PATTERN, Names, check_actions, check_block, check_condition
 
-_MODIFIER_KEYS = {"what", "percent", "amount", "per_stack", "crit", "condition"}
+_MODIFIER_KEYS = {"what", "percent", "amount", "per_stack", "crit", "additive", "once", "condition"}
 _TRAIT_KEYS = {"tags", "except_tags", "immune", "heals_from", "always", "max_hp_percent"}
 _STATUS_KEYS = {
     "id", "polarity", "tags", "count", "max_stacks", "expires", "on_apply", "tick", "on_remove", "effects", "modifiers", "forbids", "draft",
@@ -30,6 +30,8 @@ class Modifier:
     amount: int = 0  # только для стоимости карт
     per_stack: bool = False
     crit: bool = False  # удар критический, множитель складывается с бонусами атакующего
+    additive: bool = False  # складывается с бонусами атакующего, но удар не критический
+    once: bool = False  # на одну карту атаки: после неё статус уходит
     condition: dict | None = None
 
 
@@ -51,6 +53,11 @@ class StatusRules:
     effects: tuple[dict, ...]
     modifiers: tuple[Modifier, ...]
     forbids: str  # карты этого типа владелец не может сыграть
+
+    @property
+    def instant(self) -> bool:
+        """Срабатывает при наложении и на существе не остаётся."""
+        return self.expires == words.INSTANT
 
 
 @dataclass(frozen=True)
@@ -175,6 +182,8 @@ def _check_blocks(data: dict, names: Names) -> list[str]:
     ]
     for number, modifier in enumerate(_listed(data, "modifiers"), 1):
         problems += [f"модификатор {number}: {text}" for text in check_modifier(modifier, names)]
+        if isinstance(modifier, dict) and modifier.get("once") and "polarity" not in data:
+            problems.append(f"модификатор {number}: once бывает только у статуса")
     return problems
 
 
@@ -188,7 +197,11 @@ def check_modifier(modifier: Any, names: Names) -> list[str]:
     size, other = ("amount", "percent") if what == words.FLAT_MODIFIED else ("percent", "amount")
     if type(modifier.get(size)) is not int or not modifier[size] or other in modifier:
         problems.append(f"{what}: нужно целое число в поле {size}")
-    problems += [f"{key} должно быть true или false" for key in ("per_stack", "crit") if type(modifier.get(key, False)) is not bool]
+    problems += [
+        f"{key} должно быть true или false"
+        for key in ("per_stack", "crit", "additive", "once")
+        if type(modifier.get(key, False)) is not bool
+    ]
     if "condition" in modifier:
         problems += check_condition(modifier["condition"], names)
     return problems
@@ -215,6 +228,8 @@ def check_status(data: Any, names: Names) -> list[str]:
     if "tick" in data:
         problems += [f"tick: {text}" for text in check_block(data["tick"], names)]
     has_rules = any(key in data for key in _STATUS_RULES)
+    if data.get("expires") == words.INSTANT and [key for key in _STATUS_RULES if key in data] != ["on_apply"]:
+        problems.append(f"статус с expires: {words.INSTANT} живёт одно мгновение, ему подходит только on_apply")
     if data.get("draft", False) is has_rules:
         problems.append("нужны либо правила (on_apply, tick, effects, modifiers…), либо draft: true")
     return problems + _check_blocks(data, names)
