@@ -133,6 +133,41 @@ def test_bleed_hurts_on_apply_and_at_turn_end(data):
     assert field.enemy.stacks("bleed") == 10
 
 
+def frozen(creature) -> list:
+    return [copy for copy in creature.hand if copy.frozen]
+
+
+def test_freeze_locks_one_card_a_turn(data):
+    """Урон при наложении, одна замороженная карта за ход, каждый ход минус стак."""
+    field = Field(data, enemy=fighter(block=50, cards=12))
+    field.use(field.hero, status("freeze", 2))
+    assert field.enemy.hp == 98 and field.enemy.block == 50 and not frozen(field.enemy)
+    for left in (1, 0):
+        field.end_turn()
+        (locked,) = frozen(field.enemy)  # карта одна, сколько бы ни было стаков
+        assert field.why_not(field.enemy, locked) == "frozen" and not field.play(field.enemy, locked)
+        assert all(field.play(field.enemy, copy) for copy in list(field.enemy.hand) if copy is not locked)
+        field.end_turn()
+        assert field.enemy.stacks("freeze") == left
+        assert locked in field.enemy.hand and not locked.frozen
+    field.end_turn()
+    assert not frozen(field.enemy)
+
+
+def test_freeze_is_capped_and_thaws_when_cleansed(data):
+    field = Field(data, hero=fighter(cards=12))
+    field.end_turn()
+    field.use(field.enemy, status("freeze", 99))
+    assert field.hero.stacks("freeze") == 5 and field.hero.hp == 95
+    field.end_turn()
+    assert len(frozen(field.hero)) == 1
+    cleanse = {"type": "remove_status", "target": SELF, "status": "freeze"}
+    field.use(field.hero, {**cleanse, "stacks": 1})
+    assert len(frozen(field.hero)) == 1  # статус ещё держится
+    field.use(field.hero, cleanse)
+    assert not frozen(field.hero)
+
+
 def test_burning_burns_cards(data):
     field = Field(data, enemy=fighter(cards=5))
     field.end_turn()

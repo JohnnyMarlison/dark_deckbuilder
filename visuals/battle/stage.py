@@ -11,7 +11,7 @@ from collections.abc import Callable
 import pygame
 
 from core.combat.battle import Battle
-from core.combat.events import IMMUNE, MISSED, ORB, REACTION, SURVIVED, Event
+from core.combat.events import FROZEN, IMMUNE, MISSED, ORB, REACTION, SURVIVED, Event
 from core.data_loader.game_data import GameData
 from core.entities.creature import Creature, Snapshot
 from core.locale import tr
@@ -69,6 +69,7 @@ class BattleStage:
             "on_phase_change": lambda event: self._shout(event, tr("battle.phase", phase=event.amount), _AMBER),
             SURVIVED: lambda event: self._shout(event, tr("battle.survived"), theme.GOLD_BRIGHT),
             ORB: self._show_orb,
+            FROZEN: self._show_frozen,
             MISSED: self._show_missed,
             IMMUNE: self._show_immune,
             REACTION: self._show_reaction,
@@ -200,6 +201,11 @@ class BattleStage:
         self.effects.burst(self.puppets[event.target].spot(self.spots[event.target], "chest"), color, 24)
         self.effects.say(words, self._over(event.target), color, 42)
         return 0.45
+
+    def _show_frozen(self, event: Event) -> float:
+        self.puppets[event.target].flash(ORB_COLORS["frost"])
+        self.effects.say(tr("battle.frozen", card=event.card.name), self._over(event.target), ORB_COLORS["frost"], 34)
+        return 0.4
 
     def _show_orb(self, event: Event) -> float:
         self.effects.burst(self.puppets[event.target].spot(self.spots[event.target], "chest"), ORB_COLORS[event.status], 10)

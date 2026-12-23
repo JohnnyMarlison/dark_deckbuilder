@@ -14,7 +14,7 @@ from core.entities.creature import CardCopy, Creature
 from engine.anchors import SCREEN_RECT
 from engine.input_manager import InputEvent, InputKind
 from engine.ui_widgets import Widget
-from visuals.cards.card_face import CARD_SIZE, draw_card
+from visuals.cards.card_face import CARD_SIZE, draw_card, ice
 
 PEEK = 232  # видимая часть карты в руке, пока на неё не навели указатель
 _SPREAD = 1400  # на такую ширину раскладывается рука
@@ -26,6 +26,7 @@ class Look(NamedTuple):
     cost: int
     text: str
     playable: bool
+    frozen: bool = False
 
 
 @lru_cache(maxsize=128)
@@ -84,12 +85,14 @@ class HandCard(Widget):
     def draw_face(self, surface: pygame.Surface) -> None:
         card, look = self.copy.card, self._look(self.copy)
         image = card_image(card.name, card.type, look.cost, look.text)
-        image.set_alpha(255 if look.playable else 120)
+        image.set_alpha(255 if look.playable or look.frozen else 120)
         surface.blit(image, self.rect)
+        if look.frozen:
+            surface.blit(ice(), self.rect)
 
 
 def look_of(battle: Battle, hero: Creature, library, copy: CardCopy) -> Look:
-    return Look(battle.cost_of(hero, copy), describe(copy.card, library), not battle.why_not(hero, copy))
+    return Look(battle.cost_of(hero, copy), describe(copy.card, library), not battle.why_not(hero, copy), bool(copy.frozen))
 
 
 def deal(shown: Iterable[Widget], hand: Sequence[CardCopy], center: int, make: Callable[[CardCopy], HandCard]) -> list[HandCard]:

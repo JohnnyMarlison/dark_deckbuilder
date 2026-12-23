@@ -109,10 +109,18 @@ class Intent:
 
 
 class _NoLuck(random.Random):
-    """Броски на удачу всегда неудачны: намерение не должно выдавать, промахнётся ли враг."""
+    """Броски на удачу всегда неудачны: намерение не должно выдавать, промахнётся ли враг.
+
+    Остальной случай настоящий: какую карту враг потеряет от Заморозки, видно заранее.
+    """
 
     def random(self) -> float:
+        super().random()  # расходуем то же, что и настоящий бросок, иначе дальше всё разойдётся
         return 0.999999
+
+    def getrandbits(self, k: int) -> int:
+        """Без этого метода выбор карты шёл бы через random() и всегда падал на последнюю."""
+        return super().getrandbits(k)
 
 
 def foresee(battle: Battle) -> list[Intent]:
@@ -121,6 +129,7 @@ def foresee(battle: Battle) -> list[Intent]:
         return []
     future, intents = battle.clone(), []
     future.rng = _NoLuck()
+    future.rng.setstate(battle.rng.getstate())
     future.end_turn()
     future.events.drain()
     while future.active_side == 1 and not future.finished and len(intents) < _MAX_CARDS:

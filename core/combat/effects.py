@@ -150,6 +150,12 @@ def _pick_card(ctx, selector: str) -> CardCopy | None:
     return next((copy for copy in reversed(played) if copy.card is owner.last_played), None)
 
 
+def _freeze_card(ctx, action, _):
+    copy = _pick_card(ctx, action["selector"])
+    if copy:
+        ctx.battle.freeze_card(ctx.owner, copy)
+
+
 def _exhaust_card(ctx, action, _):
     copy = _pick_card(ctx, action["selector"])
     if copy:
@@ -249,6 +255,7 @@ _ACTIONS: dict[str, Callable[[Context, dict, list[Creature]], None]] = {
     "draw": _draw,
     "discard": _discard,
     "discard_hand": _discard_hand,
+    "freeze_card": _freeze_card,
     "exhaust_card": _exhaust_card,
     "copy_card": _copy_card,
     "add_card": _add_card,

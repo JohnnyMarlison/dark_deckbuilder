@@ -8,6 +8,7 @@ import pygame
 
 from core.effects import vocabulary
 from engine import theme
+from visuals.battle.orbs import ORB_COLORS
 
 CARD_SIZE = (270, 390)
 
@@ -84,3 +85,41 @@ def draw_card(surface: pygame.Surface, pos: tuple[int, int], name: str, kind: st
     gem = (rect.x + 32, rect.y + 34)
     theme.draw_centered(surface, theme.rhombus(66, theme.BLOOD, theme.GOLD_BRIGHT), gem)
     theme.draw_text(surface, str(cost), gem, 32, theme.PARCHMENT, theme.TITLE, "center")
+
+
+# Осколки льда по краям карты: вершины в долях ширины и высоты, прозрачность
+_SHARDS = (
+    ([(0, 0), (0.46, 0), (0.16, 0.09), (0.2, 0.2), (0, 0.33)], 150),
+    ([(0.4, 0), (1, 0), (1, 0.12), (0.8, 0.07), (0.62, 0.11)], 110),
+    ([(1, 0.1), (1, 0.52), (0.88, 0.36), (0.93, 0.24)], 130),
+    ([(0, 0.3), (0.09, 0.42), (0.05, 0.56), (0.14, 0.7), (0, 0.8)], 120),
+    ([(0, 0.76), (0.2, 0.86), (0.36, 0.93), (0.5, 1), (0, 1)], 160),
+    ([(0.44, 1), (0.6, 0.94), (0.78, 0.9), (0.86, 0.74), (1, 0.6), (1, 1)], 140),
+)
+_CRACKS = (((0.16, 0.09), (0.34, 0.24), (0.3, 0.38)), ((0.88, 0.36), (0.7, 0.46), (0.74, 0.6)), ((0.36, 0.93), (0.42, 0.76), (0.32, 0.64)))
+
+
+@lru_cache(maxsize=1)
+def ice() -> pygame.Surface:
+    """Лёд поверх замороженной карты."""
+    width, height = CARD_SIZE[0] * 2, CARD_SIZE[1] * 2
+    color = ORB_COLORS["frost"]
+    pale = tuple(channel + (255 - channel) * 2 // 3 for channel in color)
+    image = pygame.Surface((width, height), pygame.SRCALPHA)
+    image.fill((*color, 58))
+    for shape, alpha in _SHARDS:
+        points = [(x * width, y * height) for x, y in shape]
+        shard = pygame.Surface((width, height), pygame.SRCALPHA)
+        pygame.draw.polygon(shard, (*color, alpha), points)
+        pygame.draw.lines(shard, (*pale, 230), False, points[1:], 5)
+        image.blit(shard, (0, 0))
+    for crack in _CRACKS:
+        pygame.draw.lines(image, (*pale, 170), False, [(x * width, y * height) for x, y in crack], 4)
+    cut = 32  # углы срезаны так же, как у самой карты
+    right, bottom = width - cut, height - cut
+    outline = [(cut, 0), (right, 0), (width, cut), (width, bottom), (right, height), (cut, height), (0, bottom), (0, cut)]
+    mask = pygame.Surface((width, height), pygame.SRCALPHA)
+    pygame.draw.polygon(mask, (255, 255, 255, 255), outline)
+    image.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+    pygame.draw.polygon(image, (*pale, 255), outline, 6)
+    return pygame.transform.smoothscale(image, CARD_SIZE)

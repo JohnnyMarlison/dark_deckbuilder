@@ -60,6 +60,7 @@ class CardCopy:
     card: Card
     discount: int = 0  # до конца боя
     turn_discount: int = 0  # до конца хода
+    frozen: str = ""  # чьё правило не даёт сыграть карту в этом ходу
 
 
 class Snapshot(NamedTuple):

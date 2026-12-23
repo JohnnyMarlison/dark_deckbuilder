@@ -115,10 +115,18 @@ def test_retribution_is_risky_except_against_the_unholy(data, tags, taken):
     play(field, "paladin_call_wrath")
     field.hero.block = 0
     field.end_turn()
-    field.enemy.statuses.pop("blind", None)
     before = field.hero.hp
     field.use(field.enemy, hit(10, target={"selector": "target"}), type="attack")
     assert before - field.hero.hp == taken
+
+
+def test_scourge_does_not_blind(data):
+    """Решение автора: против нежити Паладин силён, но Ослепление даёт только «Ослепляющая вспышка»."""
+    field = field_of(data, "paladin", "undead")
+    play(field, "paladin_templar_strike", "paladin_hammer")
+    assert "blind" not in field.enemy.statuses
+    play(field, "paladin_flash", "paladin_truth")
+    assert field.enemy.stacks("blind") == 1 and field.enemy.stacks("weak") == 1
 
 
 def test_last_bulwark(data):

@@ -16,7 +16,7 @@
             "selector": "target"
           },
           "status": "weak",
-          "stacks": 2
+          "stacks": 1
         },
         {
           "type": "lose_block",

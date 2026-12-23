@@ -2,6 +2,7 @@
 
 import copy
 import json
+from itertools import pairwise
 
 import pytest
 
@@ -41,7 +42,7 @@ def test_road_follows_the_campaign(data):
             assert data.locations[level.location].tier == data.campaign["chapters"][level.chapter - 1]["tier"]
         for chapter in (1, 2, 3):
             assert len({level.location for level in road if level.chapter == chapter}) == 3
-        assert all(one.enemy != two.enemy for one, two in zip(road, road[1:]))
+        assert all(one.enemy != two.enemy for one, two in pairwise(road))
 
 
 def test_whole_campaign(data, run):
@@ -162,11 +163,14 @@ def enemy_turn(battle) -> list[str]:
     return played
 
 
-def test_foresight_comes_true_and_changes_nothing(data):
-    """Намерения совпадают с тем, что враг сделает, а сам бой от подглядывания не меняется."""
+@pytest.mark.parametrize("freeze", [False, True])
+def test_foresight_comes_true_and_changes_nothing(data, freeze):
+    """Намерения совпадают с тем, что враг сделает, даже под Заморозкой, а сам бой от подглядывания не меняется."""
     for enemy_id in sorted(data.loot):
         battle = duel(data, enemy_id, seed=enemy_id)
         for _ in range(6):
+            if freeze:
+                battle.apply_status(battle.sides[1][0], "freeze", 1)
             before = [creature.snapshot() for creature in battle.creatures]
             intents = foresee(battle)
             assert [creature.snapshot() for creature in battle.creatures] == before

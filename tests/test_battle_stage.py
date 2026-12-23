@@ -226,6 +226,24 @@ def test_sandbox_explains_every_refusal(player, sandbox):
     assert seen == {"stamina", "limit", "forbidden", "turn"}
 
 
+def test_frozen_card_looks_frozen_and_stays(player, sandbox):
+    wait(player, sandbox)
+    sandbox.status_pick.value = "freeze"
+    player.press("Герою")
+    wait(player, sandbox)
+    player.press("Закончить ход")
+    wait(player, sandbox)
+    (locked,) = [copy for copy in sandbox.hero.hand if copy.frozen]
+    widget = next(widget for widget in sandbox.ui.widgets if isinstance(widget, HandCard) and widget.copy is locked)
+    player.move((20, 700))
+    player.frames(20)
+    spot = (widget.rect.x + 8, widget.rect.y + 40)
+    assert player.engine.display.surface.get_at(spot).b > 120  # лёд светлее самой карты
+    player.click((widget.rect.x + 20, 1060))
+    assert locked in sandbox.hero.hand and sandbox._message == "Карта заморожена до конца хода"
+    assert any("заморожена" in line for line in sandbox._journal)
+
+
 def test_sandbox_shows_what_a_status_does(player, sandbox):
     wait(player, sandbox)
     sandbox._add_status(sandbox.enemy)

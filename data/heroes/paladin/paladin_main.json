@@ -107,42 +107,6 @@
       ]
     },
     {
-      "trigger": "on_card_played_by_owner",
-      "condition": {
-        "all": [
-          {
-            "is_attack": true
-          },
-          {
-            "any": [
-              {
-                "has_tag": "undead",
-                "on": "target"
-              },
-              {
-                "has_tag": "demon",
-                "on": "target"
-              },
-              {
-                "has_tag": "cursed",
-                "on": "target"
-              }
-            ]
-          }
-        ]
-      },
-      "actions": [
-        {
-          "type": "apply_status",
-          "target": {
-            "selector": "target"
-          },
-          "status": "blind",
-          "stacks": 1
-        }
-      ]
-    },
-    {
       "trigger": "on_stance_swapped",
       "condition": {
         "active_stance": "steadfast"

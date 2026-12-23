@@ -173,6 +173,7 @@ ACTIONS: dict[str, ActionSpec] = {
         Param("selector", "Какие", "choice", "random", (("random", "Случайные"), ("self", "На выбор игрока"))),
     )),
     "discard_hand": ActionSpec("Сбросить всю руку"),
+    "freeze_card": ActionSpec("Заморозить карту", (Param("selector", "Какую", "choice", "random_card_in_hand", CARDS_IN_PLAY),)),
     "exhaust_card": ActionSpec("Сжечь карту", (Param("selector", "Какую", "choice", "random_card_in_hand", CARDS_IN_PLAY),)),
     "reduce_cost": ActionSpec("Удешевить карты", (
         _amount(1),

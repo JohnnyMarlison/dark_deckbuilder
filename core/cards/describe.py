@@ -250,6 +250,7 @@ _WRITERS = {
     "draw": _draw,
     "discard": _discard,
     "discard_hand": lambda *_: "Сбрасывает всю руку",
+    "freeze_card": lambda action, *_: f"До конца хода замораживает {_CARD.get(action.get('selector'), '')}",
     "exhaust_card": lambda action, *_: f"Сжигает {_CARD.get(action.get('selector'), '')}",
     "reduce_cost": _reduce_cost,
     "copy_card": lambda action, *_: f"Копирует {_CARD.get(action.get('selector'), '')}",

@@ -14,6 +14,7 @@ MISSED = "missed"  # атака отменена: Уклонение, мрак
 IMMUNE = "immune"  # статус не подействовал
 REACTION = "reaction"  # сработала реакция статусов, её id лежит в status
 SURVIVED = "survived"  # смертельный удар пережит
+FROZEN = "frozen"  # карта заморожена до конца хода
 ORB = "orb"  # заряжена сфера, её стихия лежит в status
 UNSUPPORTED = "unsupported"  # действие из более поздних этапов, его название лежит в status
 

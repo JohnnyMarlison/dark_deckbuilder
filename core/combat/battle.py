@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from core.combat.context import Context
 from core.combat.effects import run_actions
-from core.combat.events import IMMUNE, MISSED, ORB, REACTION, CombatEventQueue, Event
+from core.combat.events import FROZEN, IMMUNE, MISSED, ORB, REACTION, CombatEventQueue, Event
 from core.effects import vocabulary as words
 from core.effects.rules import Location, Modifier, Trait
 from core.entities.creature import HAND_SIZE, CardCopy, Creature, StatusOn
@@ -165,6 +165,7 @@ class Battle:
             self._fade(creature, "by_one")
             for copy in creature.hand:
                 copy.turn_discount = 0
+                copy.frozen = ""
             creature.next_card_discount = 0
         self._resolve()
         if self.finished:
@@ -218,9 +219,11 @@ class Battle:
         return max(0, cost)
 
     def why_not(self, creature: Creature, copy: CardCopy) -> str:
-        """Почему карту нельзя сыграть: turn, forbidden, limit, requires или stamina. Пустая строка — можно."""
+        """Почему карту нельзя сыграть: turn, frozen, forbidden, limit, requires или stamina. Пустая строка — можно."""
         if not self.is_active(creature):
             return "turn"
+        if copy.frozen:
+            return "frozen"
         if any(self.data.statuses[status].forbids == copy.card.type for status in creature.statuses):
             return "forbidden"
         if copy.card.per_turn and creature.copies_played.get(copy.card.id, 0) >= copy.card.per_turn:
@@ -279,9 +282,14 @@ class Battle:
 
     def discard(self, creature: Creature, copy: CardCopy) -> None:
         creature.hand.remove(copy)
-        copy.turn_discount = 0
+        copy.turn_discount, copy.frozen = 0, ""
         creature.discard_pile.append(copy)
         self._emit(Event("on_discard", creature, creature, card=copy.card))
+
+    def freeze_card(self, creature: Creature, copy: CardCopy) -> None:
+        """Карта остаётся в руке, но сыграть её нельзя до конца хода или пока не снимут статус, который её заморозил."""
+        copy.frozen = self._cause or FROZEN
+        self.report(Event(FROZEN, creature, creature, card=copy.card))
 
     def exhaust(self, creature: Creature, copy: CardCopy) -> None:
         """Сжигает карту до конца боя, где бы она ни лежала."""
@@ -468,7 +476,7 @@ class Battle:
         state.since = self.turn
         state.turns_left = max(state.turns_left, duration)
         self.applied_this_turn.add((creature, status))
-        self._emit(Event("on_status_applied", source, creature, stacks, status=status))
+        self._emit(Event("on_status_applied", source, creature, min(stacks, rules.max_stacks), status=status))
 
     def _warded(self, creature: Creature, status: str, stacks: int, source: Creature | None) -> bool:
         """Благодать поглощает отрицательный статус, Отражение возвращает его врагу."""
@@ -493,6 +501,9 @@ class Battle:
         state.stacks -= removed
         if not state.stacks:
             del creature.statuses[status]
+            for copy in creature.hand:
+                if copy.frozen == f"status.{status}":
+                    copy.frozen = ""
         self._emit(Event("on_status_removed", target=creature, amount=removed, status=status))
         return removed
 
